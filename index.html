@@ -120,10 +120,11 @@
     .step-check-label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-weight: 700; font-size: 13px; color: #f8fafc; }
     .step-check-label input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
     .step-badge { background: #162033; color: var(--sky); font-size: 10px; padding: 2px 8px; border-radius: 4px; font-family: ui-monospace, monospace; border: 1px solid var(--border-hi); white-space: nowrap; }
-    .step-body { font-size: 12.5px; color: #cbd5e1; padding-left: 26px; line-height: 1.6; }
+    .step-body { font-size: 12.5px; color: #cbd5e1; padding-left: 26px; line-height: 1.65; }
     .why-note { margin-top: 8px; padding: 8px 11px; border-left: 3px solid var(--sky); background: rgba(56,189,248,0.06); font-size: 11.5px; color: #cbd5e1; border-radius: 0 6px 6px 0; }
+    .verify-note { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--accent); background: rgba(16,185,129,0.06); font-size: 11.5px; color: #d1fae5; border-radius: 0 6px 6px 0; }
     .code-box { background: #050810; border: 1px solid var(--border-hi); border-radius: 7px; padding: 12px; font-family: ui-monospace, monospace; font-size: 11px; color: var(--sky); overflow-x: auto; line-height: 1.6; white-space: pre-wrap; margin-top: 8px; }
-    .formula-tag { display: inline-block; background: #162033; color: #e2e8f0; font-family: ui-monospace, monospace; font-size: 11px; padding: 3px 8px; border-radius: 5px; margin: 2px 0; border: 1px solid var(--border-hi); }
+    .helper-hint { font-size: 11px; color: var(--muted); background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.2); border-radius: 6px; padding: 7px 10px; margin-top: -6px; margin-bottom: 12px; line-height: 1.45; }
 
     .progress-wrap { margin-bottom: 16px; }
     .progress-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; }
@@ -140,7 +141,7 @@
 
     /* Modal */
     #intakeModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 100; padding: 16px; }
-    .modal-content { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px; width: 100%; max-width: 610px; padding: 24px; max-height: 92vh; overflow-y: auto; }
+    .modal-content { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px; width: 100%; max-width: 630px; padding: 24px; max-height: 92vh; overflow-y: auto; }
     .input-field { width: 100%; background: var(--bg); border: 1px solid var(--border-hi); border-radius: 7px; padding: 8px 11px; color: #fff; font-size: 13px; margin-top: 4px; margin-bottom: 11px; outline: none; }
     .input-field:focus { border-color: var(--accent); }
     .section-divider { font-size: 11px; font-weight: 700; color: var(--sky); text-transform: uppercase; letter-spacing: 0.05em; margin: 6px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
@@ -179,9 +180,9 @@
 
   <main id="landingView">
     <section class="hero">
-      <span class="pill">Prototype v2.1 • Connected to FastAPI Core v2.0</span>
+      <span class="pill">Prototype v2.2 • Click-by-Click CFD Guidance</span>
       <h1>Stop guessing in CFD.<br />Follow <span>click-by-click, physics-verified</span> workflows.</h1>
-      <p>EngineerMind adapts its inputs to your geometry and flow regime, computes exact boundary-layer targets in Python, and guides you from cleanup to ASME V&V 20 sign-off.</p>
+      <p>EngineerMind adapts its inputs to your geometry and flow regime, computes exact boundary-layer targets in Python, and guides you from Workbench launch to ASME V&V 20 sign-off.</p>
       <div class="hero-cta">
         <button id="btnHeroStart" class="btn-primary">Start New Simulation Case</button>
         <button id="btnHeroDemo" class="btn-secondary">Try Sample NACA 2412 Wing →</button>
@@ -196,7 +197,7 @@
     <section class="section-wrap">
       <div class="features-grid">
         <div class="feat-card"><div class="feat-num">1</div><h3>Geometry-Aware Intake</h3><p>External wings ask for Velocity, Angle of Attack & Altitude; internal nozzles switch to Total/Static Pressure & Temperature.</p></div>
-        <div class="feat-card"><div class="feat-num">2</div><h3>Mesh & Solver Guidance</h3><p>Exact Δs, prism layers, mesh-type selection, GCI 3-grid plan, and software-specific checklists for ANSYS Fluent and OpenFOAM.</p></div>
+        <div class="feat-card"><div class="feat-num">2</div><h3>Detailed Click-by-Click Guides</h3><p>Exact menu paths for ANSYS Workbench/SpaceClaim/Fluent and OpenFOAM with verification checks at every step.</p></div>
         <div class="feat-card"><div class="feat-num">3</div><h3>Real Log Auditing</h3><p>Uploads raw solver logs to the Python backend to detect false convergence and vortex-shedding force oscillations.</p></div>
       </div>
     </section>
@@ -243,12 +244,12 @@
   <div id="intakeModal">
     <div class="modal-content">
       <h3 style="font-size:17px; font-weight:700; color:#fff; margin-bottom:4px;">Initialize Simulation Case</h3>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Inputs automatically adapt to your selected geometry and flow regime.</p>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Inputs adapt to your selected geometry and flow regime.</p>
 
       <div style="border:2px dashed var(--border-hi); border-radius:9px; padding:14px; text-align:center; margin-bottom:12px; background:var(--bg);">
         <input type="file" id="cadFileInput" accept=".stl,.obj,.dat,.txt,.step,.stp,.iges,.igs" style="display:none;" />
         <button id="btnSelectCAD" class="btn-secondary" style="margin-bottom:6px;">Upload Geometry (.stl, .obj, .dat, .txt)</button>
-        <div id="cadFileNameDisplay" class="mono" style="font-size:11px; color:var(--accent-hi);">Supports ASCII & Binary STL, Wavefront OBJ, Airfoil DAT/TXT</div>
+        <div id="cadFileNameDisplay" class="mono" style="font-size:11px; color:var(--accent-hi);">Strict format check: ASCII/Binary .stl, .obj, or airfoil .dat/.txt</div>
         <div id="cadParseStatus" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
       </div>
 
@@ -289,8 +290,10 @@
           </select>
         </div>
       </div>
+      <div class="helper-hint">
+        <strong>Steady vs. Transient:</strong> Choose <strong>Steady</strong> when flow averages out cleanly (low Angle of Attack, cruising flight). Choose <strong>Transient</strong> only when flow changes over time (stall, vortex shedding, pulsing jets).
+      </div>
 
-      <!-- DYNAMIC: EXTERNAL AERO FIELDS -->
       <div id="externalFields">
         <div class="section-divider">External Aerodynamics Boundary Conditions</div>
         <div class="grid-3">
@@ -309,7 +312,6 @@
         </div>
       </div>
 
-      <!-- DYNAMIC: INTERNAL NOZZLE FIELDS -->
       <div id="internalFields" style="display:none;">
         <div class="section-divider">Internal Flow / Nozzle Pressure Boundary Conditions</div>
         <div class="grid-3">
@@ -345,6 +347,9 @@
           </select>
         </div>
       </div>
+      <div class="helper-hint">
+        <strong>Which Wall y+ to pick?</strong> Use <strong>y+ ≤ 1.0</strong> (default for aerospace) when accurate drag, separation, or stall matters—it puts the first cell inside the viscous sublayer. Use <strong>30 ≤ y+ ≤ 300</strong> only for faster, lower-cell-count estimates on attached flows.
+      </div>
 
       <div id="customFluidFields" class="grid-2" style="display:none;">
         <div>
@@ -365,7 +370,6 @@
   </div>
 
   <script>
-    // Replace this URL once your FastAPI backend is deployed on Render / Railway
     const BACKEND_URL = "https://engineermind-backend.onrender.com";
 
     const SAMPLE_NACA2412 = [
@@ -416,30 +420,21 @@
 
     function updateBackendBadge() {
       const b = document.getElementById('backendBadge');
-      if (state.usingLiveBackend) {
-        b.className = 'pill';
-        b.innerText = 'Backend: Python Live';
-      } else {
-        b.className = 'pill-amber';
-        b.innerText = 'Engine: Local Fallback';
-      }
+      b.className = state.usingLiveBackend ? 'pill' : 'pill-amber';
+      b.innerText = state.usingLiveBackend ? 'Backend: Python Live' : 'Engine: Local Fallback';
     }
-
     function showView(view) {
       document.getElementById('landingView').style.display = view === 'landing' ? 'block' : 'none';
       document.getElementById('workspaceView').style.display = view === 'workspace' ? 'block' : 'none';
       if (view === 'workspace') renderCurrentStage();
     }
-
     function syncModalFields() {
       const isNozzle = document.getElementById('mRegime').value === 'internal_nozzle';
       document.getElementById('externalFields').style.display = isNozzle ? 'none' : 'block';
       document.getElementById('internalFields').style.display = isNozzle ? 'block' : 'none';
-      const isCustom = document.getElementById('mFluid').value === 'custom';
-      document.getElementById('customFluidFields').style.display = isCustom ? 'grid' : 'none';
+      document.getElementById('customFluidFields').style.display = document.getElementById('mFluid').value === 'custom' ? 'grid' : 'none';
     }
 
-    // Geometry parsers
     function computeBBoxAndSample(points) {
       let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,minZ=Infinity,maxZ=-Infinity;
       for (const p of points) {
@@ -483,12 +478,11 @@
       if (name.endsWith('.stl')) { pts = parseBinarySTL(buf); if (pts) fmt="Binary STL"; else { pts=parseAsciiSTL(new TextDecoder().decode(buf)); if(pts) fmt="ASCII STL"; } }
       else if (name.endsWith('.obj')) { pts=parseOBJ(new TextDecoder().decode(buf)); if(pts) fmt="Wavefront OBJ"; }
       else if (name.endsWith('.dat')||name.endsWith('.txt')) { pts=parseDAT(new TextDecoder().decode(buf)); if(pts) fmt="Airfoil DAT/TXT"; }
-      if (!pts) return { ok:false, format:name.split('.').pop().toUpperCase(), note:"Could not parse vertices. Enter length manually." };
+      if (!pts) return { ok:false, format:name.split('.').pop().toUpperCase(), note:"Format mismatch: file contents do not match ." + name.split('.').pop() + ". Rename to .dat/.txt if it holds x,y,z coordinates." };
       const s = computeBBoxAndSample(pts);
       return { ok:true, format:fmt, ...s, note:`Parsed ${s.count.toLocaleString()} vertices from ${fmt}.` };
     }
 
-    // Local fallback physics
     function calculateLocalPhysics(payload) {
       const rho = payload.fluid_medium === 'water' ? 998.2 : (payload.fluid_medium === 'custom' ? payload.fluid_density : 1.225);
       const mu = payload.fluid_medium === 'water' ? 1.002e-3 : (payload.fluid_medium === 'custom' ? payload.viscosity : 1.789e-5);
@@ -597,9 +591,19 @@
     }
 
     function toggleCheck(id){ state.checked[id]=!state.checked[id]; renderCurrentStage(); }
-    function stepCard(id,title,badge,body,why){
+    function stepCard(id,title,badge,body,why,verify){
       const done=!!state.checked[id];
-      return `<div class="step-item ${done?'done':''}"><div class="step-header"><label class="step-check-label"><input type="checkbox" ${done?'checked':''} onchange="toggleCheck('${id}')"/><span>${title}</span></label><span class="step-badge">${badge}</span></div><div class="step-body">${body}${why?`<div class="why-note"><strong>Why:</strong> ${why}</div>`:''}</div></div>`;
+      return `<div class="step-item ${done?'done':''}">
+        <div class="step-header">
+          <label class="step-check-label"><input type="checkbox" ${done?'checked':''} onchange="toggleCheck('${id}')"/><span>${title}</span></label>
+          <span class="step-badge">${badge}</span>
+        </div>
+        <div class="step-body">
+          ${body}
+          ${why?`<div class="why-note"><strong>Why this matters:</strong> ${why}</div>`:''}
+          ${verify?`<div class="verify-note"><strong>Verify:</strong> ${verify}</div>`:''}
+        </div>
+      </div>`;
     }
     function stageProgress(ids,label){
       const done=ids.filter(id=>state.checked[id]).length, pct=Math.round((done/ids.length)*100);
@@ -640,7 +644,7 @@
             <h2 style="font-size:19px;font-weight:700;">Stage 1: Geometry Cleanup & Domain Setup</h2>
             <span class="pill-sky">${state.solver}</span>
           </div>
-          ${stageProgress(['s1_1','s1_2','s1_3','s1_4'],'Geometry Readiness')}
+          ${stageProgress(['s1_1','s1_2','s1_3','s1_4','s1_5'],'Geometry Readiness')}
           <div class="card">
             <div class="card-title"><span>Loaded Geometry — ${state.cadName}</span><span class="pill">${state.formatDetected}</span></div>
             <div class="grid-4">
@@ -654,15 +658,17 @@
           <div class="card">
             <div class="card-title">Click-by-Click ${state.solver} Setup</div>
             ${isOF ? `
-              ${stepCard('s1_1','Step 1.1: Watertight Check','surfaceCheck',`<div class="code-box">surfaceCheck constant/triSurface/${state.cadName}</div>`,'Confirm units are meters and shell is closed.')}
-              ${stepCard('s1_2','Step 1.2: Align Axes','Orientation',isNozzle?'Align nozzle centerline along +X.':'Place leading edge at (0,0,0), chord along +X.','Keeps Lift/Drag directions accurate.')}
-              ${stepCard('s1_3','Step 1.3: Build Domain','blockMesh',`Inlet = <strong>${(c*(isNozzle?5:15)).toFixed(1)} m</strong>, Outlet = <strong>${(c*(isNozzle?8:25)).toFixed(1)} m</strong>, Height = <strong>${(c*(isNozzle?2.5:15)).toFixed(1)} m</strong>.`,'Prevents artificial blockage.')}
-              ${stepCard('s1_4','Step 1.4: Extract Sharp Edges','surfaceFeatures',`<div class="code-box">surfaceFeatures</div>`,'Preserves trailing edges and nozzle corners.')}
+              ${stepCard('s1_1','Step 1.1: Create Case Folders & Copy Surface','Terminal',`<div class="code-box">mkdir -p openfoam_case/{0,constant/triSurface,system}\ncp "${state.cadName}" openfoam_case/constant/triSurface/</div>`,'OpenFOAM expects STL/OBJ surfaces inside constant/triSurface/.','ls constant/triSurface lists your geometry file.')}
+              ${stepCard('s1_2','Step 1.2: Watertight & Units Check','surfaceCheck',`<div class="code-box">surfaceCheck constant/triSurface/${state.cadName}</div>`,'OpenFOAM uses meters by default. Scale mm exports using surfaceTransformPoints -scale "(0.001 0.001 0.001)".','Bounding box matches expected length in meters with zero open edges.')}
+              ${stepCard('s1_3','Step 1.3: Align Axes & Origin','Orientation',isNozzle?'Align nozzle centerline along +X with inlet at X = 0.':'Place leading edge at (0, 0, 0), chord along +X, span along Z.','Keeps Lift (Y) and Drag (X) directions exact.','X span equals chord length.')}
+              ${stepCard('s1_4','Step 1.4: Build Background Domain','blockMeshDict',`Set Inlet = <strong>${(c*(isNozzle?5:15)).toFixed(1)} m</strong>, Outlet = <strong>${(c*(isNozzle?8:25)).toFixed(1)} m</strong>, Height = <strong>${(c*(isNozzle?2.5:15)).toFixed(1)} m</strong>, then run <code class="mono">blockMesh</code>.`,'Domains that are too small compress the flow and skew drag.','blockMesh completes with "End" and zero errors.')}
+              ${stepCard('s1_5','Step 1.5: Extract Sharp Edges','surfaceFeatures',`<div class="code-box">surfaceFeatures</div>`,'Preserves trailing edges and sharp nozzle corners during snappyHexMesh.','Creates .eMesh files in constant/triSurface/.')}
             ` : `
-              ${stepCard('s1_1','Step 1.1: Watertight Repair','SpaceClaim','Run <strong>Repair → Stitch / Gaps / Missing Faces</strong> until zero open edges remain. Confirm units = <strong>Meters</strong>.','Prevents meshing failures later.')}
-              ${stepCard('s1_2','Step 1.2: Defeature & Trailing Edge','Cleanup',isNozzle?'Remove external flanges not touching internal flow.':'Blunt razor-sharp trailing edge slightly (~'+Math.max(0.2,c*0.5).toFixed(2)+' mm).','Prevents collapsed prism cells.')}
-              ${stepCard('s1_3','Step 1.3: Create Fluid Volume','Prepare → Enclosure',isNozzle?'Use <strong>Volume Extract</strong> and suppress the solid metal wall.':`Enclosure: Upstream <strong>${(c*15).toFixed(1)} m</strong>, Wake <strong>${(c*25).toFixed(1)} m</strong>, Height <strong>${(c*15).toFixed(1)} m</strong>.`,'CFD meshes the fluid, not the solid.')}
-              ${stepCard('s1_4','Step 1.4: Named Selections','Groups',`Label faces: <code class="mono" style="color:#34d399;">inlet</code>, <code class="mono" style="color:#34d399;">outlet</code>, <code class="mono" style="color:#34d399;">${isNozzle?'nozzle_wall':'wing_wall'}</code>, <code class="mono" style="color:#34d399;">${isNozzle?'axis':'symmetry'}</code>.`,'Fluent maps these to boundary conditions automatically.')}
+              ${stepCard('s1_1','Step 1.1: Open Workbench & Load Fluent Template','ANSYS Workbench','Open <strong>ANSYS Workbench</strong>. From the left <strong>Toolbox → Analysis Systems</strong>, drag <strong>Fluid Flow (Fluent)</strong> onto the Project Schematic. Right-click <strong>Geometry → New SpaceClaim Geometry</strong>.','Links Geometry, Mesh, Setup, Solution, and Results in one repeatable project tree.','Project Schematic shows green checkmark once geometry is loaded.')}
+              ${stepCard('s1_2','Step 1.2: Import Geometry & Verify Units','SpaceClaim','Click <strong>File → Open</strong> (change filter to STL/OBJ/All) and select <strong>'+state.cadName+'</strong>. Go to <strong>File → SpaceClaim Options → Units</strong> and set Length to <strong>Meters</strong>.','Wrong units (mm vs. m) shift Reynolds number by 1000×.','Measure tool shows chord/throat = '+c.toFixed(3)+' m.')}
+              ${stepCard('s1_3','Step 1.3: Watertight Repair & Trailing Edge Cleanup','Repair Tab','Go to <strong>Repair → Stitch</strong>, <strong>Gaps</strong>, and <strong>Missing Faces</strong> to close any open edges. '+(isNozzle?'Remove tiny external flanges/bolts not touching the flow path.':'Blunt a razor-sharp trailing edge slightly (~'+Math.max(0.2,c*0.5).toFixed(2)+' mm) so inflation layers do not pinch.'),'Prevents collapsed cells and meshing crashes later.','Zero highlighted red problem edges remain.')}
+              ${stepCard('s1_4','Step 1.4: Create Fluid Domain (Enclosure)','Prepare Tab',isNozzle?'Click <strong>Prepare → Volume Extract</strong>, select the inlet/outlet cap edges and an inner wall face, then right-click the solid metal body → <strong>Suppress for Physics</strong>.':`Click <strong>Prepare → Enclosure</strong> (uncheck Symmetric). Enter Upstream = <strong>${(c*15).toFixed(1)} m</strong>, Downstream Wake = <strong>${(c*25).toFixed(1)} m</strong>, Top/Bottom/Sides = <strong>${(c*15).toFixed(1)} m</strong>. Right-click the solid wing → <strong>Suppress for Physics</strong>.`,'CFD meshes the fluid volume around or inside the solid—not the metal itself.','Only the fluid enclosure is active in the structure tree.')}
+              ${stepCard('s1_5','Step 1.5: Create Named Selections','Groups Tab',`Select each boundary face and press <strong>G</strong> to name them exact lowercase: <code class="mono" style="color:#34d399;">inlet</code>, <code class="mono" style="color:#34d399;">outlet</code>, <code class="mono" style="color:#34d399;">${isNozzle?'nozzle_wall':'wing_wall'}</code>, and <code class="mono" style="color:#34d399;">${isNozzle?'axis':'symmetry'}</code>.`,'Fluent auto-assigns velocity-inlet, pressure-outlet, wall, and symmetry from these names.','All four groups appear under the Groups tab.')}
             `}
           </div>
           <button onclick="goToStage(2)" class="btn-primary">Proceed to Stage 2: Meshing & GCI Plan →</button>
@@ -671,7 +677,7 @@
       } else if(state.activeStage===2){
         canvas.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h2 style="font-size:19px;font-weight:700;">Stage 2: Meshing Strategy & Grid Independence</h2><span class="pill-sky">${state.solver}</span></div>
-          ${stageProgress(['s2_1','s2_2','s2_3','s2_4'],'Meshing Checklist')}
+          ${stageProgress(['s2_1','s2_2','s2_3','s2_4','s2_5'],'Meshing Checklist')}
           <div class="card">
             <div class="card-title">Recommended Boundary-Layer Specs (y+ = ${state.targetYPlus.toFixed(1)})</div>
             <div class="grid-3">
@@ -681,24 +687,41 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-title">Step-by-Step Meshing & GCI Plan</div>
-            ${stepCard('s2_1','Step 2.1: Choose Mesh Type','Strategy',`Use <strong>${isOF?'snappyHexMesh (Hex + Prism)':'Poly-Hexcore (Fluent Meshing)'}</strong> for best accuracy-to-compute ratio on 3D geometry.`,'Avoid pure tetrahedral meshes for final drag predictions.')}
-            ${stepCard('s2_2','Step 2.2: Inflation / Viscous Layers','Boundary Layer',`Set <strong>First Layer Height = ${state.deltaS_mm} mm</strong>, <strong>${state.layers} layers</strong>, <strong>growth rate 1.15</strong>.`,'Resolves the boundary layer to match your target y+.')}
-            ${stepCard('s2_3','Step 2.3: Quality Gate Check','Audit',isOF?'Run <code class="mono">checkMesh</code>: Non-orthogonality < 70°, Skewness < 4.0.':'Verify <strong>Orthogonal Quality > 0.20</strong> and <strong>Max Skewness < 0.85</strong>.','Bad cells cause stalling or diverging residuals.')}
-            ${stepCard('s2_4','Step 2.4: Grid Independence (GCI)','ASME V&V 20','Run 3 grids: Coarse (~60k), Medium (~130k), Fine (~280k). Confirm Drag/Lift changes by < 2%.','Proves results do not depend on mesh density.')}
+            <div class="card-title">Click-by-Click ${state.solver} Meshing & GCI Plan</div>
+            ${isOF ? `
+              ${stepCard('s2_1','Step 2.1: Choose Mesh Strategy','snappyHexMesh','Use <strong>snappyHexMesh (Hex + Prism)</strong> for 3D geometry. Set castellation surface level <strong>(3 4)</strong> on your wall patch.','Balances accuracy and compute cost better than pure tetrahedral meshes.','Surface refinement covers leading edge and wake.')}
+              ${stepCard('s2_2','Step 2.2: Add Viscous Layers','addLayersControls',`<div class="code-box">addLayersControls {\n  relativeSizes false;\n  layers { "${isNozzle?'nozzleWall.*':'wing.*'}" { nSurfaceLayers ${state.layers}; } }\n  expansionRatio 1.15;\n  firstLayerThickness ${(state.deltaS_mm/1000).toFixed(6)}; // meters\n}</div>`,'Resolves the boundary layer to match your chosen target y+.','Layer coverage > 90% in snappyHexMesh log.')}
+              ${stepCard('s2_3','Step 2.3: Add Wake Refinement','refinementRegions','Add a box refinement region extending <strong>3× chord</strong> downstream of the trailing edge.','Captures wake deficit and vortex shedding cleanly.','Cells transition smoothly out into farfield.')}
+              ${stepCard('s2_4','Step 2.4: Quality Gate Check','checkMesh','Run <code class="mono">checkMesh</code> and verify: <strong>Max Non-Orthogonality < 70°</strong>, <strong>Max Skewness < 4.0</strong>, <strong>0 negative volumes</strong>.','Bad cells cause diverging residuals.','checkMesh ends with "Mesh OK."')}
+            ` : `
+              ${stepCard('s2_1','Step 2.1: Open Meshing & Select Poly-Hexcore','Workbench → Mesh','Back in Workbench, double-click <strong>Mesh</strong>. For 3D cases, use <strong>Poly-Hexcore</strong> (Fluent Meshing Watertight Workflow) for the best accuracy-to-cell-count ratio. Avoid pure tetrahedral meshes for final drag runs.','Saves 2–4× compute cost compared to unstructured tets while lowering numerical diffusion.','Mesh loads cleanly in the Graphics window.')}
+              ${stepCard('s2_2','Step 2.2: Add Curvature & Wake Sizing','Mesh → Insert → Sizing','Right-click <strong>Mesh → Insert → Sizing</strong>. Pick the '+(isNozzle?'nozzle wall':'wing surface')+'. Set <strong>Capture Curvature = Yes</strong> and <strong>Curvature Normal Angle = 12°</strong>. Add a <strong>Body of Influence</strong> extending 3× chord downstream for the wake.','Concentrates cells where pressure changes fastest without wasting cells in the farfield.','Finer cells visibly wrap the leading edge / throat.')}
+              ${stepCard('s2_3','Step 2.3: Configure Inflation Layers','Mesh → Insert → Inflation','Right-click <strong>Mesh → Insert → Inflation</strong>. Set <strong>Geometry = Fluid Domain</strong>, <strong>Boundary = '+(isNozzle?'nozzle_wall':'wing_wall')+'</strong>, <strong>Inflation Option = First Layer Thickness</strong>, <strong>First Layer Height = '+state.deltaS_mm+' mm</strong>, <strong>Maximum Layers = '+state.layers+'</strong>, <strong>Growth Rate = 1.15</strong>.','Exact First Layer Height locks in your target y+ = '+state.targetYPlus.toFixed(1)+'.','Thin stacked prism layers hug the wall smoothly.')}
+              ${stepCard('s2_4','Step 2.4: Quality Gate Check','Mesh → Quality','Click <strong>Mesh → Quality → Mesh Metric</strong>. Confirm <strong>Min Orthogonal Quality > 0.20</strong> and <strong>Max Skewness < 0.85</strong>. Right-click <strong>Mesh → Update</strong>.','Poor skewness (>0.90) is the top cause of stalled or diverging Fluent runs.','Workbench shows green checkmark next to Mesh.')}
+            `}
+            ${stepCard('s2_5','Step 2.5: Grid Independence Study (GCI)','ASME V&V 20','Run 3 grids (refinement ratio r ≈ 1.35): <strong>Coarse (~60k)</strong> for sanity check, <strong>Medium (~130k)</strong> baseline, <strong>Fine (~280k)</strong> verification. Confirm Drag/Lift changes by <strong>< 2%</strong> between Medium and Fine.','Proves your answer is physically reliable and not mesh-dependent.','Medium vs. Fine delta is within 2%.')}
           </div>
           <button onclick="goToStage(3)" class="btn-primary">Proceed to Stage 3: Solver Setup →</button>
         `;
       } else if(state.activeStage===3){
         canvas.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h2 style="font-size:19px;font-weight:700;">Stage 3: Solver Selection & Numerical Schemes</h2><span class="pill-sky">${state.solver}</span></div>
-          ${stageProgress(['s3_1','s3_2','s3_3','s3_4'],'Solver Checklist')}
+          ${stageProgress(['s3_1','s3_2','s3_3','s3_4','s3_5'],'Solver Checklist')}
           <div class="card">
             <div class="card-title">Tailored Settings for Ma = ${state.mach} • ${state.simType.toUpperCase()}</div>
-            ${stepCard('s3_1','Step 3.1: Solver Selection','General',`Select <strong>${isOF?state.recommendedOpenFOAM:state.recommendedSolverType}</strong>.`,'Matched to your Mach number and transient/steady choice.')}
-            ${stepCard('s3_2','Step 3.2: Turbulence Closure','Viscous',`Select <strong>${state.recommendedTurb}</strong>.`,'Captures adverse pressure gradients and separation.')}
-            ${stepCard('s3_3','Step 3.3: Discretization','Schemes',`Use <strong>Second-Order Upwind</strong> for momentum and turbulence.`,'Eliminates artificial numerical diffusion.')}
-            ${stepCard('s3_4','Step 3.4: Force Monitors','Reports',`Track <strong>${isNozzle?'Mass Flow Rate & Exit Mach':'Lift (Cl) & Drag (Cd)'}</strong> alongside residuals (target 1e-5).`,'Prevents false convergence.')}
+            ${isOF ? `
+              ${stepCard('s3_1','Step 3.1: Select Solver Application','controlDict','Set <code class="mono">application '+state.recommendedOpenFOAM+';</code> inside <code class="mono">system/controlDict</code>.','Matched to Mach = '+state.mach+' and '+state.simType+' physics.','controlDict specifies '+state.recommendedOpenFOAM+'.')}
+              ${stepCard('s3_2','Step 3.2: Turbulence Model','momentumTransport','Configure <code class="mono">simulationType RAS; model kOmegaSST;</code> inside <code class="mono">constant/momentumTransport</code>.','Captures adverse pressure gradients and separation accurately.','kOmegaSST prints active coefficients at startup.')}
+              ${stepCard('s3_3','Step 3.3: Second-Order Schemes','fvSchemes','Set <code class="mono">div(phi,U) bounded Gauss linearUpwind grad(U);</code> inside <code class="mono">system/fvSchemes</code>.','Prevents artificial numerical diffusion from first-order upwind.','No scheme errors on solver launch.')}
+              ${stepCard('s3_4','Step 3.4: Boundary Conditions','0/ Directory','Set <code class="mono">0/U</code>, <code class="mono">0/p</code>, <code class="mono">0/k</code>, <code class="mono">0/omega</code> on inlet, outlet, and wall patches (noSlip on wall).','Correct BCs anchor the unique physical solution.','Solver starts without patch mismatch errors.')}
+              ${stepCard('s3_5','Step 3.5: Force Monitors & Run','foamMonitor','Add <code class="mono">forceCoeffs</code> to <code class="mono">controlDict</code> and launch: <code class="mono">'+state.recommendedOpenFOAM+' > log.solver &</code>','Monitors physical forces alongside residuals.','log.solver and postProcessing/forces update live.')}
+            ` : `
+              ${stepCard('s3_1','Step 3.1: Launch Setup & Choose Solver','Fluent → General','Double-click <strong>Setup</strong> in Workbench (enable <strong>Double Precision</strong>). Under <strong>General</strong>, select <strong>'+state.recommendedSolverType+'</strong>.','Matched to Mach = '+state.mach+' and '+state.simType+' mode.','No warnings in Fluent console.')}
+              ${stepCard('s3_2','Step 3.2: Activate Turbulence Model','Models → Viscous','Double-click <strong>Models → Viscous → k-omega (2 eqn) → SST</strong>. '+(state.targetYPlus<=1.0?'Enable <strong>Low-Re Corrections</strong> (since y+ ≤ 1.0).':'Keep standard wall-function settings (since y+ ≈ 30+).'),'Standard k-ε delays separation; k-ω SST handles adverse pressure gradients well.','Model line shows Viscous (SST k-omega).')}
+              ${stepCard('s3_3','Step 3.3: Set Boundary Conditions','Boundary Conditions',isNozzle?'Set <strong>inlet</strong> = Pressure Inlet (P0 = '+state.pinKpa+' kPa, T0 = '+state.tempK+' K) and <strong>outlet</strong> = Pressure Outlet ('+state.poutKpa+' kPa).':'Set <strong>inlet</strong> = Velocity Inlet ('+state.velocity+' m/s at α = '+state.aoaDeg+'°), <strong>outlet</strong> = Pressure Outlet (0 Pa gauge), <strong>wing_wall</strong> = Stationary No-Slip Wall.','Matches your exact operating point.','Check Case button reports no boundary errors.')}
+              ${stepCard('s3_4','Step 3.4: Coupling & 2nd-Order Schemes','Solution → Methods','Set <strong>Scheme = Coupled</strong> (check <strong>Pseudo Transient</strong> for steady runs). Set Momentum, Turbulent Kinetic Energy, and Specific Dissipation Rate to <strong>Second Order Upwind</strong>.','Eliminates artificial drag inflation from first-order schemes.','Methods panel shows Second Order Upwind.')}
+              ${stepCard('s3_5','Step 3.5: Force Monitors & Initialize','Monitors / Init','Create <strong>Report Definitions → Force Report → '+(isNozzle?'Mass Flow Rate':'Lift (Cl) & Drag (Cd)')+'</strong>. Check <strong>Report File</strong> and <strong>Report Plot</strong>. Set residual criteria to <strong>1e-5</strong>, click <strong>Initialization → Hybrid → Initialize</strong>, then <strong>Run Calculation</strong>.','Tracks physical force stability alongside residuals to avoid false convergence.','Cl/Cd and residual plots appear during solve.')}
+            `}
           </div>
           <button onclick="goToStage(4)" class="btn-primary">Proceed to Stage 4: Output Diagnostics →</button>
         `;
@@ -821,7 +844,10 @@
         temperature_k: parseFloat(document.getElementById('mTemp').value)||288.15
       };
       state.regime=regime; state.solver=solver; state.units=units; state.simType=simType;
-      state.fluidMedium=fluid; state.flowLength=chordM; state.targetYPlus=yPlus; state.checked={};
+      state.fluidMedium=fluid; state.flowLength=chordM; state.targetYPlus=yPlus;
+      state.aoaDeg=payload.aoa_deg; state.velocity=payload.velocity;
+      state.pinKpa=payload.inlet_pressure_kpa||300; state.poutKpa=payload.outlet_pressure_kpa||101.3;
+      state.tempK=payload.temperature_k; state.checked={};
       await computePhysics(payload);
       state.activeStage=1; closeModal(); showView('workspace');
     }
