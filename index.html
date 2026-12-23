@@ -838,41 +838,65 @@
           </div>
           <button onclick="goToStage(3)" class="btn-primary">Proceed to Stage 3: Solver & Reference Values →</button>
         `;
-      } else if(state.activeStage===3){
-        canvas.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h2 style="font-size:19px;font-weight:700;">Stage 3: Solver, AoA Vectors & Reference Values</h2><span class="pill-sky">${state.solver}</span></div>
-          ${stageProgress(['s3_1','s3_2','s3_3','s3_4','s3_5'],'Solver Checklist')}
+      } else if (state.activeStage === 3) {
+  const pr = (state.poutKpa > 0) ? (state.pinKpa / state.poutKpa).toFixed(3) : '—';
+  canvas.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+      <h2 style="font-size:19px;font-weight:700;">Stage 3: ${isNozzle ? 'Nozzle Solver & Pressure Boundary Conditions' : 'Solver, AoA Vectors & Reference Values'}</h2>
+      <span class="pill-sky">${state.solver}</span>
+    </div>
+    ${stageProgress(['s3_1','s3_2','s3_3','s3_4','s3_5'], 'Solver Checklist')}
 
-          <div class="card">
-            <div class="card-title"><span>Exact AoA Velocity & Force Vector Components (α = ${state.aoaDeg}°)</span><span class="pill">No Mis-Scaled Cl / Cd</span></div>
-            <div class="grid-4">
-              <div class="stat-box"><span class="stat-label">Inlet Ux = U·cos(α)</span><span class="stat-value">${ux} m/s</span></div>
-              <div class="stat-box"><span class="stat-label">Inlet Uy = U·sin(α)</span><span class="stat-value">${uy} m/s</span></div>
-              <div class="stat-box"><span class="stat-label">Drag Force Vector</span><span class="stat-value" style="color:var(--sky);">(${Math.cos(aoaRad).toFixed(3)}, ${Math.sin(aoaRad).toFixed(3)})</span></div>
-              <div class="stat-box"><span class="stat-label">Lift Force Vector</span><span class="stat-value" style="color:var(--sky);">(${(-Math.sin(aoaRad)).toFixed(3)}, ${Math.cos(aoaRad).toFixed(3)})</span></div>
-            </div>
-          </div>
+    ${isNozzle ? `
+      <div class="card">
+        <div class="card-title"><span>Internal Nozzle Pressure Boundary Conditions</span><span class="pill">Pressure-Driven Flow</span></div>
+        <div class="grid-4">
+          <div class="stat-box"><span class="stat-label">Inlet Total P0</span><span class="stat-value">${state.pinKpa} kPa</span></div>
+          <div class="stat-box"><span class="stat-label">Outlet Static Pout</span><span class="stat-value">${state.poutKpa} kPa</span></div>
+          <div class="stat-box"><span class="stat-label">Pressure Ratio (P0/Pout)</span><span class="stat-value" style="color:var(--sky);">${pr}</span></div>
+          <div class="stat-box"><span class="stat-label">Inlet Total T0</span><span class="stat-value" style="color:#fff;">${state.tempK} K</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Key Nozzle Monitors (Replace Cl / Cd)</div>
+        <div class="grid-4">
+          <div class="stat-box"><span class="stat-label">Char. Diameter / Length</span><span class="stat-value" style="color:#fff;">${c.toFixed(3)} m</span></div>
+          <div class="stat-box"><span class="stat-label">Est. Mach Number</span><span class="stat-value" style="color:var(--accent-hi);">${state.mach}</span></div>
+          <div class="stat-box"><span class="stat-label">Primary Monitor 1</span><span class="stat-value" style="color:var(--sky);">Mass Flow Rate</span></div>
+          <div class="stat-box"><span class="stat-label">Primary Monitor 2</span><span class="stat-value" style="color:var(--sky);">Exit Mach / Press.</span></div>
+        </div>
+      </div>
+    ` : `
+      <div class="card">
+        <div class="card-title"><span>Exact AoA Velocity & Force Vector Components (α = ${state.aoaDeg}°)</span><span class="pill">No Mis-Scaled Cl / Cd</span></div>
+        <div class="grid-4">
+          <div class="stat-box"><span class="stat-label">Inlet Ux = U·cos(α)</span><span class="stat-value">${ux} m/s</span></div>
+          <div class="stat-box"><span class="stat-label">Inlet Uy = U·sin(α)</span><span class="stat-value">${uy} m/s</span></div>
+          <div class="stat-box"><span class="stat-label">Drag Force Vector</span><span class="stat-value" style="color:var(--sky);">(${Math.cos(aoaRad).toFixed(3)}, ${Math.sin(aoaRad).toFixed(3)})</span></div>
+          <div class="stat-box"><span class="stat-label">Lift Force Vector</span><span class="stat-value" style="color:var(--sky);">(${(-Math.sin(aoaRad)).toFixed(3)}, ${Math.cos(aoaRad).toFixed(3)})</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Fluent / OpenFOAM Reference Values (Required for Cl & Cd)</div>
+        <div class="grid-4">
+          <div class="stat-box"><span class="stat-label">Ref Area (c × 1m)</span><span class="stat-value" style="color:#fff;">${c.toFixed(3)} m²</span></div>
+          <div class="stat-box"><span class="stat-label">Ref Length</span><span class="stat-value" style="color:#fff;">${c.toFixed(3)} m</span></div>
+          <div class="stat-box"><span class="stat-label">Ref Velocity</span><span class="stat-value" style="color:#fff;">${state.velocity} m/s</span></div>
+          <div class="stat-box"><span class="stat-label">Ref Density (ρ)</span><span class="stat-value" style="color:#fff;">${state.rho} kg/m³</span></div>
+        </div>
+      </div>
+    `}
 
-          <div class="card">
-            <div class="card-title">Fluent / OpenFOAM Reference Values (Required for Cl & Cd)</div>
-            <div class="grid-4">
-              <div class="stat-box"><span class="stat-label">Ref Area (c × 1m)</span><span class="stat-value" style="color:#fff;">${c.toFixed(3)} m²</span></div>
-              <div class="stat-box"><span class="stat-label">Ref Length</span><span class="stat-value" style="color:#fff;">${c.toFixed(3)} m</span></div>
-              <div class="stat-box"><span class="stat-label">Ref Velocity</span><span class="stat-value" style="color:#fff;">${state.velocity} m/s</span></div>
-              <div class="stat-box"><span class="stat-label">Ref Density (ρ)</span><span class="stat-value" style="color:#fff;">${state.rho} kg/m³</span></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Click-by-Click ${state.solver} Solver Setup</div>
-            ${stepCard('s3_1','Step 3.1: Select Solver','General',isOF?'Set <code class="mono">application '+state.recommendedOpenFOAM+';</code> in <code class="mono">controlDict</code>.':'Double-click <strong>Setup</strong> (enable <strong>Double Precision</strong>). Select <strong>'+state.recommendedSolverType+'</strong>.','Matched to Ma = '+state.mach+' and '+state.simType+'.','No warnings in console.')}
-            ${stepCard('s3_2','Step 3.2: Turbulence Model','Viscous','Select <strong>'+state.recommendedTurb+'</strong>.'+(state.targetYPlus<=1.0?' Enable Low-Re Corrections.':''),'Best balance for adverse pressure gradients and separation.','SST model is active.')}
-            ${stepCard('s3_3','Step 3.3: Enter Reference Values','Reference Values','Go to <strong>Setup → Reference Values</strong>, pick <strong>Compute from: inlet</strong>, then verify Area = <strong>'+c.toFixed(3)+' m²</strong> and Length = <strong>'+c.toFixed(3)+' m</strong>.','Forgetting this step is a common reason Cl and Cd are wrong even when converged.','Area and Length match chord.')}
-            ${stepCard('s3_4','Step 3.4: 2nd-Order Discretization','Methods','Use <strong>Coupled (Pseudo Transient)</strong> and <strong>Second-Order Upwind</strong> for momentum and turbulence.','Prevents artificial numerical diffusion.','Methods show 2nd-order.')}
-            ${stepCard('s3_5','Step 3.5: Force Monitors & Solve','Monitors','Create Cl and Cd monitors using the exact Force Vectors above, set residual criteria to <strong>1e-5</strong>, Hybrid Initialize, and Run.','Catches false convergence early.','Cl/Cd plots stabilize cleanly.')}
-          </div>
-          <button onclick="goToStage(4)" class="btn-primary">Proceed to Stage 4: Output Diagnostics →</button>
-        `;
+    <div class="card">
+      <div class="card-title">Click-by-Click ${state.solver} Solver Setup</div>
+      ${stepCard('s3_1','Step 3.1: Select Solver','General',isOF?'Set <code class="mono">application '+state.recommendedOpenFOAM+';</code> in <code class="mono">controlDict</code>.':'Double-click <strong>Setup</strong> (enable <strong>Double Precision</strong>). Select <strong>'+state.recommendedSolverType+'</strong>.','Matched to Ma = '+state.mach+' and '+state.simType+'.','No warnings in console.')}
+      ${stepCard('s3_2','Step 3.2: Turbulence & Energy Model','Models',isNozzle?'Enable <strong>Energy Equation = On</strong> (required for compressible nozzle flow) and set <strong>'+state.recommendedTurb+'</strong>. Set fluid to <strong>Ideal Gas</strong>.':'Select <strong>'+state.recommendedTurb+'</strong>.'+(state.targetYPlus<=1.0?' Enable Low-Re Corrections.':''),'Internal compressible nozzles require the Energy equation and Ideal Gas law.','Energy and SST models are active.')}
+      ${stepCard('s3_3',isNozzle?'Step 3.3: Set Pressure Boundary Conditions':'Step 3.3: Enter Reference Values',isNozzle?'Boundary Conditions':'Reference Values',isNozzle?'Set <strong>inlet</strong> = <strong>Pressure Inlet</strong> (Total Pressure = '+state.pinKpa+' kPa, Total Temp = '+state.tempK+' K). Set <strong>outlet</strong> = <strong>Pressure Outlet</strong> (Static Pressure = '+state.poutKpa+' kPa). Set <strong>nozzle_wall</strong> = Adiabatic No-Slip Wall.':'Go to <strong>Setup → Reference Values</strong>, pick <strong>Compute from: inlet</strong>, then verify Area = <strong>'+c.toFixed(3)+' m²</strong> and Length = <strong>'+c.toFixed(3)+' m</strong>.',isNozzle?'Nozzles are driven by pressure ratio (P0/Pout), not velocity inlet.':'Prevents mis-scaled Cl and Cd.','No boundary warnings in console.')}
+      ${stepCard('s3_4','Step 3.4: 2nd-Order Discretization','Methods','Use <strong>Coupled (Pseudo Transient)</strong> and <strong>Second-Order Upwind</strong> for momentum, energy, and turbulence.','Prevents artificial numerical diffusion.','Methods show 2nd-order.')}
+      ${stepCard('s3_5',isNozzle?'Step 3.5: Mass Flow & Mach Monitors':'Step 3.5: Force Monitors & Solve','Monitors',isNozzle?'Create <strong>Report Definitions → Surface Report → Mass Flow Rate</strong> on <strong>inlet</strong> and <strong>outlet</strong> (they must match!) plus <strong>Area-Weighted Mach Number</strong> on outlet. Set residuals to <strong>1e-5</strong>, Hybrid Initialize, and Run.':'Create Cl and Cd monitors using the exact Force Vectors above, set residual criteria to <strong>1e-5</strong>, Hybrid Initialize, and Run.','Catches false convergence early.','Monitors stabilize cleanly.')}
+    </div>
+    <button onclick="goToStage(4)" class="btn-primary">Proceed to Stage 4: Output Diagnostics →</button>
+  `;
       } else if(state.activeStage===4){
         const r = state.diagResult;
         const isAnom = state.caseStatus === 'ANOMALY';
@@ -970,14 +994,17 @@
       const simType = document.getElementById('mSimType').value;
       const fluid = document.getElementById('mFluid').value;
       const yPlus = parseFloat(document.getElementById('mYplus').value)||1.0;
-      let rawChord = Math.max(0.001, parseFloat(document.getElementById('mChord').value)||1.0);
-      if (pendingGeometry && pendingGeometry.ok) {
-        state.cadName=currentCADFile.name; state.formatDetected=pendingGeometry.format;
-        state.isCoordFile=pendingGeometry.isCoord;
-        state.bbox=pendingGeometry.bbox; state.previewPoints=pendingGeometry.sampled;
-        state.pointCount=pendingGeometry.count; state.parseNote=pendingGeometry.note;
-        if(pendingGeometry.bbox.dx>0) rawChord=pendingGeometry.bbox.dx;
-      }
+      let rawChord = Math.max(0.001, parseFloat(document.getElementById('mChord').value) || 1.0);
+if (pendingGeometry && pendingGeometry.ok) {
+  state.cadName = currentCADFile.name;
+  state.formatDetected = pendingGeometry.format;
+  state.isCoordFile = pendingGeometry.isCoord;
+  state.bbox = pendingGeometry.bbox;
+  state.previewPoints = pendingGeometry.sampled;
+  state.pointCount = pendingGeometry.count;
+  state.parseNote = pendingGeometry.note;
+}
+const chordM = units === 'mm' ? rawChord / 1000.0 : rawChord;
       const chordM = units==='mm'?rawChord/1000.0:rawChord;
       const payload = {
         velocity: Math.max(0.1, parseFloat(document.getElementById('mVelocity').value)||40),
@@ -1031,14 +1058,19 @@
         const p=await parseGeometryFile(f); pendingGeometry=p;
         const st=document.getElementById('cadParseStatus');
         st.style.color=p.ok?'#34d399':'#fbbf24'; st.innerText=p.note;
-        if(p.ok){
-          document.getElementById('mDimension').value = p.dim;
-          if(p.bbox.dx>0){ document.getElementById('mChord').value=p.bbox.dx; if(p.bbox.dx>20) document.getElementById('mUnits').value='mm'; }
-        }
-        if(f.name.toLowerCase().includes('nozzle')){ document.getElementById('mRegime').value='internal_nozzle'; syncModalFields(); }
-      };
-      for(let i=1;i<=5;i++) document.getElementById('nav-'+i).onclick = ()=>goToStage(i);
-    };
+        if (p.ok) {
+  document.getElementById('mDimension').value = p.dim;
+  if (p.bbox.dx > 0) {
+    // Keep the raw value consistent with the selected unit dropdown
+    if (p.bbox.dx > 20) {
+      document.getElementById('mUnits').value = 'mm';
+      document.getElementById('mChord').value = p.bbox.dx.toFixed(2);
+    } else {
+      document.getElementById('mUnits').value = 'm';
+      document.getElementById('mChord').value = p.bbox.dx.toFixed(4);
+    }
+  }
+}
   </script>
 </body>
 </html>
