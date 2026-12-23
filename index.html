@@ -510,7 +510,39 @@
     }
     async function parseGeometryFile(file) {
       const name = file.name.toLowerCase();
-      if (/\.(step|stp|iges|igs)$/.test(name)) return { ok:false, isCoord:false, format:name.split('.').pop().toUpperCase(), note:"STEP/IGES needs server-side B-Rep parser; export STL/OBJ for preview." };
+      if (/\.(step|stp|iges|igs)$/.test(name)) {
+        try {
+          const st = document.getElementById('cadParseStatus');
+          if (st) { st.style.color = '#38bdf8'; st.innerText = 'Inspecting CAD B-Rep geometry on Python backend (OpenCASCADE)...'; }
+          const fd = new FormData();
+          fd.append('file', file);
+          const res = await fetch(`${BACKEND_URL}/api/geometry/inspect`, {
+            method: 'POST',
+            body: fd
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          state.usingLiveBackend = true;
+          updateBackendBadge();
+          return {
+            ok: true,
+            isCoord: false,
+            format: data.format + ' (B-Rep)',
+            bbox: { dx: data.dx, dy: data.dy, dz: data.dz },
+            dim: data.dimension,
+            sampled: (data.preview_points && data.preview_points.length > 0) ? data.preview_points : [[0, 0]],
+            count: (data.preview_points && data.preview_points.length > 0) ? data.preview_points.length : data.face_count,
+            note: data.note
+          };
+        } catch (err) {
+          return {
+            ok: false,
+            isCoord: false,
+            format: name.split('.').pop().toUpperCase(),
+            note: 'Could not reach backend for STEP/IGES inspection (backend may be waking up). Try again in 30 seconds.'
+          };
+        }
+      }
       const buf = await file.arrayBuffer(); let pts=null, fmt="Unknown", isCoord=false;
       if (name.endsWith('.stl')) { pts = parseBinarySTL(buf); if (pts) fmt="Binary STL"; else { pts=parseAsciiSTL(new TextDecoder().decode(buf)); if(pts) fmt="ASCII STL"; } }
       else if (name.endsWith('.obj')) { pts=parseOBJ(new TextDecoder().decode(buf)); if(pts) fmt="Wavefront OBJ"; }
