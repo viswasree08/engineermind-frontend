@@ -1066,13 +1066,13 @@
             }
           }
         }
-        iconst fname = f.name.toLowerCase();
+        const fname = f.name.toLowerCase();
 if (fname.includes('nozzle') || fname.includes('duct') || fname.includes('pipe')) {
   document.getElementById('mRegime').value = 'internal_nozzle';
 } else {
   document.getElementById('mRegime').value = 'external_aerodynamics';
 }
-syncModalFields();{ document.getElementById('mRegime').value='internal_nozzle'; syncModalFields(); }
+syncModalFields();
       };
       for(let i=1;i<=5;i++) document.getElementById('nav-'+i).onclick = ()=>goToStage(i);
     };
