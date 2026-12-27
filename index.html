@@ -520,7 +520,11 @@
             method: 'POST',
             body: fd
           });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (!res.ok) {
+           let detail = 'HTTP ' + res.status;
+           try { const errJson = await res.json(); if (errJson.detail) detail = errJson.detail; } catch (_) {}
+           throw new Error(detail);
+          }
           const data = await res.json();
           state.usingLiveBackend = true;
           updateBackendBadge();
@@ -539,7 +543,7 @@
             ok: false,
             isCoord: false,
             format: name.split('.').pop().toUpperCase(),
-            note: 'Could not reach backend for STEP/IGES inspection (backend may be waking up). Try again in 30 seconds.'
+            note: 'CAD inspection error: ' + err.message
           };
         }
       }
