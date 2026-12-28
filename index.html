@@ -121,6 +121,7 @@
     .step-body { font-size: 12.5px; color: #cbd5e1; padding-left: 26px; line-height: 1.65; }
     .why-note { margin-top: 8px; padding: 8px 11px; border-left: 3px solid var(--sky); background: rgba(56,189,248,0.06); font-size: 11.5px; color: #cbd5e1; border-radius: 0 6px 6px 0; }
     .verify-note { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--accent); background: rgba(16,185,129,0.06); font-size: 11.5px; color: #d1fae5; border-radius: 0 6px 6px 0; }
+    .warn-note { margin-top: 8px; padding: 8px 11px; border-left: 3px solid var(--amber); background: rgba(251,191,36,0.08); font-size: 11.5px; color: #fde68a; border-radius: 0 6px 6px 0; }
     .code-box { background: #050810; border: 1px solid var(--border-hi); border-radius: 7px; padding: 12px; font-family: ui-monospace, monospace; font-size: 11px; color: var(--sky); overflow-x: auto; line-height: 1.6; white-space: pre-wrap; margin-top: 8px; }
     .helper-hint { font-size: 11px; color: var(--muted); background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.2); border-radius: 6px; padding: 7px 10px; margin-top: -6px; margin-bottom: 12px; line-height: 1.45; }
 
@@ -131,10 +132,11 @@
 
     .preview-wrap { background: #050810; border: 1px solid var(--border-hi); border-radius: 8px; padding: 12px; margin-top: 12px; }
     canvas#geoCanvas, canvas#domainCanvas, canvas#diagCanvas { width: 100%; height: 220px; display: block; }
+    canvas#modalGeoCanvas { width: 100%; height: 140px; display: block; margin-top: 8px; background: #050810; border: 1px solid var(--border-hi); border-radius: 6px; }
     .preview-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 8px; font-family: ui-monospace, monospace; flex-wrap: wrap; gap: 8px; }
 
     #intakeModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 100; padding: 16px; }
-    .modal-content { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px; width: 100%; max-width: 660px; padding: 24px; max-height: 92vh; overflow-y: auto; }
+    .modal-content { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px; width: 100%; max-width: 680px; padding: 24px; max-height: 92vh; overflow-y: auto; }
     .input-field { width: 100%; background: var(--bg); border: 1px solid var(--border-hi); border-radius: 7px; padding: 8px 11px; color: #fff; font-size: 13px; margin-top: 4px; margin-bottom: 11px; outline: none; }
     .input-field:focus { border-color: var(--accent); }
     .section-divider { font-size: 11px; font-weight: 700; color: var(--sky); text-transform: uppercase; letter-spacing: 0.05em; margin: 6px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
@@ -173,9 +175,9 @@
 
   <main id="landingView">
     <section class="hero">
-      <span class="pill">Prototype v3.0 • Universal Physics Rule Engine</span>
+      <span class="pill">Prototype v3.1 • Modal Preview & Guided Physics Hints</span>
       <h1>Stop guessing in CFD.<br />Follow <span>click-by-click, physics-verified</span> workflows.</h1>
-      <p>EngineerMind inspects STEP/IGES CAD via OpenCASCADE and builds your exact simulation workflow from 4 universal physics choices: Domain, BC Driver, Compressibility, and Time.</p>
+      <p>EngineerMind inspects STEP/IGES CAD via OpenCASCADE, shows an instant geometry preview, and builds your exact simulation workflow from 4 universal physics choices.</p>
       <div class="hero-cta">
         <button id="btnHeroStart" class="btn-primary">Start New Simulation Case</button>
         <button id="btnHeroDemo" class="btn-secondary">Try Sample NACA 2412 (2D) →</button>
@@ -183,15 +185,15 @@
       <div class="hero-metrics">
         <div class="metric-card"><div class="num">4-Block Rules</div><div class="lbl">No hardcoded object templates</div></div>
         <div class="metric-card"><div class="num">STEP / IGES</div><div class="lbl">OpenCASCADE B-Rep inspection</div></div>
-        <div class="metric-card"><div class="num">Any BC Driver</div><div class="lbl">Velocity, Pressure, or Mass Flow</div></div>
+        <div class="metric-card"><div class="num">Live Preview</div><div class="lbl">Instant modal CAD projection</div></div>
         <div class="metric-card"><div class="num">Python Core</div><div class="lbl">FastAPI deterministic physics</div></div>
       </div>
     </section>
     <section class="section-wrap">
       <div class="features-grid">
         <div class="feat-card"><div class="feat-num">1</div><h3>Domain-Agnostic Pipeline</h3><p>Decouples CAD geometry from flow physics so wings, pipes, nozzles, and assemblies all share one verified workflow.</p></div>
-        <div class="feat-card"><div class="feat-num">2</div><h3>BC Driver Adaptation</h3><p>Pick Velocity Inlet (find ΔP / forces), Pressure Inlet (find ṁ / Mach), or Mass Flow Inlet (find ΔP / P_in).</p></div>
-        <div class="feat-card"><div class="feat-num">3</div><h3>ASME V&V 20 Sign-Off</h3><p>Tracks residuals, force/mass-flow monitors, and grid independence criteria before issuing a design decision record.</p></div>
+        <div class="feat-card"><div class="feat-num">2</div><h3>Live Physics Hints</h3><p>Guides you on Compressible vs. Incompressible, Hydraulic Diameter (D_h) vs. Chord, and Wall y+ strategy right in the modal.</p></div>
+        <div class="feat-card"><div class="feat-num">3</div><h3>Open-Shell Detection</h3><p>Flags 0-solid IGES/STEP shells automatically and gives exact Stitch → Cap → Volume Extract instructions.</p></div>
       </div>
     </section>
   </main>
@@ -239,13 +241,16 @@
   <div id="intakeModal">
     <div class="modal-content">
       <h3 style="font-size:17px; font-weight:700; color:#fff; margin-bottom:4px;">Initialize Simulation Case</h3>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Upload any CAD/mesh/coordinate file, then confirm your 4 physics building blocks.</p>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Upload any CAD/mesh/coordinate file, inspect its preview, and confirm your 4 physics building blocks.</p>
 
       <div style="border:2px dashed var(--border-hi); border-radius:9px; padding:14px; text-align:center; margin-bottom:12px; background:var(--bg);">
         <input type="file" id="cadFileInput" accept=".stl,.obj,.dat,.txt,.step,.stp,.iges,.igs" style="display:none;" />
         <button id="btnSelectCAD" class="btn-secondary" style="margin-bottom:6px;">Upload Geometry (.step, .igs, .stl, .obj, .dat)</button>
         <div id="cadFileNameDisplay" class="mono" style="font-size:11px; color:var(--accent-hi);">STEP/IGES inspected via Python OpenCASCADE backend</div>
         <div id="cadParseStatus" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
+        <div id="modalPreviewWrap" style="display:none;">
+          <canvas id="modalGeoCanvas"></canvas>
+        </div>
       </div>
 
       <div class="section-divider">1. Universal Physics Setup (Applies to Any Geometry)</div>
@@ -280,6 +285,7 @@
           </select>
         </div>
       </div>
+      <div id="compressibilityHint" class="helper-hint"></div>
 
       <div class="grid-3">
         <div>
@@ -290,7 +296,7 @@
           </select>
         </div>
         <div>
-          <label style="font-size:11px; color:var(--muted);">Char. Length (c or D)</label>
+          <label id="chordLabel" style="font-size:11px; color:var(--muted);">Char. Length (c or D)</label>
           <input type="number" id="mChord" value="1.0" step="0.01" class="input-field" />
         </div>
         <div>
@@ -301,6 +307,7 @@
           </select>
         </div>
       </div>
+      <div id="lengthHint" class="helper-hint"></div>
 
       <div class="section-divider">2. Known Boundary Conditions (Adapts to Your BC Driver)</div>
       <div id="bcVelocityFields">
@@ -378,6 +385,9 @@
           </select>
         </div>
       </div>
+      <div class="helper-hint">
+        <strong>Wall y+ Guide:</strong> Choose <strong>y+ ≤ 1.0</strong> (default for aerospace & bends) when accurate drag, pressure drop, or separation matters. Choose <strong>30 ≤ y+ ≤ 300</strong> (Standard Wall Functions) only for faster, coarser runs on attached high-Reynolds flows.
+      </div>
 
       <div id="customFluidFields" class="grid-2" style="display:none;">
         <div>
@@ -399,13 +409,7 @@
 
   <script>
     const BACKEND_URL = "https://engineermind-backend.onrender.com";
-
-    // Universal rule definitions — easy to extend later (e.g., Thermal, Multiphase)
-    const BC_LABELS = {
-      velocity: "Velocity Inlet",
-      pressure: "Pressure Inlet",
-      mass_flow: "Mass Flow Inlet"
-    };
+    const BC_LABELS = { velocity: "Velocity Inlet", pressure: "Pressure Inlet", mass_flow: "Mass Flow Inlet" };
 
     const SAMPLE_NACA2412 = [
       [1.0000,0.0013],[0.9500,0.0114],[0.9000,0.0208],[0.8000,0.0375],[0.7000,0.0518],
@@ -418,9 +422,9 @@
     ];
 
     const state = {
-      domainType: "external",         // "external" | "internal"
-      bcDriver: "velocity",           // "velocity" | "pressure" | "mass_flow"
-      compressibility: "incompressible", // "incompressible" | "compressible"
+      domainType: "external",
+      bcDriver: "velocity",
+      compressibility: "incompressible",
       dimension: "2D",
       solver: "ANSYS Fluent",
       simType: "steady",
@@ -436,6 +440,7 @@
       cadName: "NACA2412_sample.dat",
       formatDetected: "Airfoil DAT (Sample)",
       isCoordFile: true,
+      isOpenShell: false,
       parseNote: "Loaded 31 normalized coordinates (chord = 1.000 m).",
       units: "m",
       bbox: { dx: 1.0, dy: 0.1234, dz: 0.0 },
@@ -489,6 +494,34 @@
       if (view === 'workspace') renderCurrentStage();
     }
 
+    function updateDynamicHints() {
+      const dom = document.getElementById('mDomain').value;
+      const bc = document.getElementById('mBCDriver').value;
+      const fluid = document.getElementById('mFluid').value;
+      const vel = Math.max(0, parseFloat(document.getElementById('mVelocity').value) || 0);
+      const compHint = document.getElementById('compressibilityHint');
+
+      if (fluid === 'water') {
+        compHint.innerHTML = '<strong>Fluid check:</strong> Water is a liquid → <strong>Incompressible</strong> is normally right.';
+      } else if (bc === 'pressure') {
+        compHint.innerHTML = '<strong>Compressibility check:</strong> Pressure-driven gas flows typically accelerate quickly → pick <strong>Compressible</strong> if Ma ≥ 0.3.';
+      } else {
+        const maEst = (vel / 340.3).toFixed(2);
+        const rec = (vel / 340.3) >= 0.3 ? 'Compressible (Ideal Gas)' : 'Incompressible (Const ρ)';
+        compHint.innerHTML = `<strong>Compressibility check:</strong> At ${vel} m/s in air, estimated Ma ≈ <strong>${maEst}</strong> → <strong>${rec}</strong> is recommended (rule: Ma ≥ 0.3 uses Compressible).`;
+      }
+
+      const chordLabel = document.getElementById('chordLabel');
+      const lenHint = document.getElementById('lengthHint');
+      if (dom === 'internal') {
+        chordLabel.innerText = 'Inner Hydraulic Dia. (D_h)';
+        lenHint.innerHTML = '<strong>Characteristic Length:</strong> For pipes/ducts, enter the <strong>inner diameter (D_h)</strong> in the selected unit — not the outer flange bounding box.';
+      } else {
+        chordLabel.innerText = 'Chord / Ref Length (c or L)';
+        lenHint.innerHTML = '<strong>Characteristic Length:</strong> For wings/airfoils use <strong>chord (c)</strong>; for vehicles/bluff bodies use overall <strong>length (L)</strong>.';
+      }
+    }
+
     function syncModalFields() {
       const dom = document.getElementById('mDomain').value;
       const bc = document.getElementById('mBCDriver').value;
@@ -497,6 +530,28 @@
       document.getElementById('bcMassFlowFields').style.display = bc === 'mass_flow' ? 'block' : 'none';
       document.getElementById('aoaFieldWrap').style.display = (dom === 'external' && bc === 'velocity') ? 'block' : 'none';
       document.getElementById('customFluidFields').style.display = document.getElementById('mFluid').value === 'custom' ? 'grid' : 'none';
+      updateDynamicHints();
+    }
+
+    function drawPointsOnCanvas(canvasId, pts, isCoord) {
+      const c = document.getElementById(canvasId); if (!c || !pts || pts.length < 2) return;
+      const ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      c.width = r.width*dpr; c.height = r.height*dpr; ctx.scale(dpr,dpr);
+      const W=r.width, H=r.height; ctx.clearRect(0,0,W,H);
+      ctx.strokeStyle='rgba(30,41,59,0.55)';
+      for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+      for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+      let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+      for(const p of pts){if(p[0]<minX)minX=p[0];if(p[0]>maxX)maxX=p[0];if(p[1]<minY)minY=p[1];if(p[1]>maxY)maxY=p[1];}
+      const dx=Math.max(maxX-minX,1e-6), dy=Math.max(maxY-minY,1e-6), pad=18, sc=Math.min((W-pad*2)/dx,(H-pad*2)/dy);
+      const ox=(W-dx*sc)/2 - minX*sc, oy=(H+dy*sc)/2 + minY*sc;
+      if(isCoord){
+        ctx.beginPath(); pts.forEach((p,i)=>i===0?ctx.moveTo(ox+p[0]*sc,oy-p[1]*sc):ctx.lineTo(ox+p[0]*sc,oy-p[1]*sc));
+        ctx.closePath(); ctx.fillStyle='rgba(16,185,129,0.16)'; ctx.fill(); ctx.strokeStyle='#34d399'; ctx.lineWidth=2; ctx.stroke();
+      } else {
+        ctx.fillStyle='#38bdf8'; for(const p of pts) ctx.fillRect(ox+p[0]*sc-1.5,oy-p[1]*sc-1.5,3,3);
+      }
     }
 
     function computeBBoxAndSample(points) {
@@ -513,7 +568,7 @@
       const dy = Number((maxY-minY).toFixed(5));
       const dz = Number((maxZ-minZ).toFixed(5));
       const dim = (dz === 0 || (dx > 0 && dz / dx < 0.001)) ? '2D' : '3D';
-      return { bbox: { dx, dy, dz }, dim, sampled, count: points.length };
+      return { bbox: { dx, dy, dz }, dim, sampled, count: points.length, isOpenShell: false };
     }
     function parseBinarySTL(buffer) {
       const view = new DataView(buffer);
@@ -557,6 +612,7 @@
           state.usingLiveBackend = true; updateBackendBadge();
           return {
             ok: true, isCoord: false,
+            isOpenShell: !data.is_watertight_candidate,
             format: data.format + ' (B-Rep)',
             bbox: { dx: data.dx, dy: data.dy, dz: data.dz },
             dim: data.dimension,
@@ -565,14 +621,14 @@
             note: data.note
           };
         } catch (err) {
-          return { ok: false, isCoord: false, format: name.split('.').pop().toUpperCase(), note: 'CAD inspection error: ' + err.message };
+          return { ok: false, isCoord: false, isOpenShell: false, format: name.split('.').pop().toUpperCase(), note: 'CAD inspection error: ' + err.message };
         }
       }
       const buf = await file.arrayBuffer(); let pts=null, fmt="Unknown", isCoord=false;
       if (name.endsWith('.stl')) { pts = parseBinarySTL(buf); if (pts) fmt="Binary STL"; else { pts=parseAsciiSTL(new TextDecoder().decode(buf)); if(pts) fmt="ASCII STL"; } }
       else if (name.endsWith('.obj')) { pts=parseOBJ(new TextDecoder().decode(buf)); if(pts) fmt="Wavefront OBJ"; }
       else if (name.endsWith('.dat')||name.endsWith('.txt')) { pts=parseDAT(new TextDecoder().decode(buf)); if(pts) { fmt="Airfoil DAT/TXT"; isCoord=true; } }
-      if (!pts) return { ok:false, isCoord:false, format:name.split('.').pop().toUpperCase(), note:"Format mismatch: contents do not match file extension." };
+      if (!pts) return { ok:false, isCoord:false, isOpenShell:false, format:name.split('.').pop().toUpperCase(), note:"Format mismatch: contents do not match file extension." };
       const s = computeBBoxAndSample(pts);
       return { ok:true, isCoord, format:fmt, ...s, note:`Detected ${s.dim} ${isCoord?'coordinate file':'CAD/mesh'} • ${s.count.toLocaleString()} vertices (${fmt}).` };
     }
@@ -632,23 +688,6 @@
       } catch (e) { calculateLocalPhysics(payload); }
     }
 
-    function drawGeometryPreview() {
-      const c = document.getElementById('geoCanvas'); if (!c) return;
-      const ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
-      c.width = r.width*dpr; c.height = r.height*dpr; ctx.scale(dpr,dpr);
-      const W=r.width, H=r.height; ctx.clearRect(0,0,W,H);
-      ctx.strokeStyle='rgba(30,41,59,0.65)'; for(let x=0;x<W;x+=28){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();} for(let y=0;y<H;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-      const pts=state.previewPoints; if(!pts||pts.length<2) return;
-      let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
-      for(const p of pts){if(p[0]<minX)minX=p[0];if(p[0]>maxX)maxX=p[0];if(p[1]<minY)minY=p[1];if(p[1]>maxY)maxY=p[1];}
-      const dx=Math.max(maxX-minX,1e-6), dy=Math.max(maxY-minY,1e-6), pad=28, sc=Math.min((W-pad*2)/dx,(H-pad*2)/dy);
-      const ox=(W-dx*sc)/2 - minX*sc, oy=(H+dy*sc)/2 + minY*sc;
-      if(state.isCoordFile){
-        ctx.beginPath(); pts.forEach((p,i)=>i===0?ctx.moveTo(ox+p[0]*sc,oy-p[1]*sc):ctx.lineTo(ox+p[0]*sc,oy-p[1]*sc));
-        ctx.closePath(); ctx.fillStyle='rgba(16,185,129,0.16)'; ctx.fill(); ctx.strokeStyle='#34d399'; ctx.lineWidth=2; ctx.stroke();
-      } else { ctx.fillStyle='#38bdf8'; for(const p of pts) ctx.fillRect(ox+p[0]*sc-1.5,oy-p[1]*sc-1.5,3,3); }
-    }
-
     function drawDomainDiagram() {
       const c = document.getElementById('domainCanvas'); if (!c) return;
       const ctx = c.getContext('2d'), dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
@@ -668,8 +707,8 @@
           ctx.fillRect(60, cy-34, W-120, 68); ctx.strokeRect(60, cy-34, W-120, 68);
         }
         ctx.fillStyle = '#94a3b8';
-        ctx.fillText(`Inlet (${(chord*5).toFixed(1)}m)`, 65, cy-44);
-        ctx.fillText(`Outlet (${(chord*8).toFixed(1)}m)`, W-165, cy-44);
+        ctx.fillText(`Inlet`, 65, cy-44);
+        ctx.fillText(`Outlet`, W-115, cy-44);
         ctx.fillStyle = '#34d399'; ctx.fillText('→ Internal Flow Direction', 75, cy+4);
       } else if (state.dimension === '2D') {
         const rad = 76, cxArc = Math.max(150, W*0.38), xEnd = W - 60;
@@ -778,7 +817,7 @@
           <div class="grid-4">
             <div class="stat-box"><span class="stat-label">${isExt ? 'Inlet Ux = U·cos(α)' : 'Inlet Velocity'}</span><span class="stat-value">${isExt ? ux : state.velocity} m/s</span></div>
             <div class="stat-box"><span class="stat-label">${isExt ? 'Inlet Uy = U·sin(α)' : 'Outlet Gauge P'}</span><span class="stat-value">${isExt ? uy + ' m/s' : state.poutVelKpa + ' kPa'}</span></div>
-            <div class="stat-box"><span class="stat-label">Char. Length</span><span class="stat-value" style="color:var(--sky);">${c.toFixed(3)} m</span></div>
+            <div class="stat-box"><span class="stat-label">${isExt ? 'Ref Length (c)' : 'Hydraulic Dia (D_h)'}</span><span class="stat-value" style="color:var(--sky);">${c.toFixed(3)} m</span></div>
             <div class="stat-box"><span class="stat-label">Primary Monitors</span><span class="stat-value" style="color:#fff;">${isExt ? 'Cl / Cd / Cm' : 'ΔP & Exit V'}</span></div>
           </div>
         </div>`;
@@ -840,14 +879,15 @@
           </div>
           ${stageProgress(['s1_1','s1_2','s1_3','s1_4','s1_5'],'Geometry Readiness')}
           <div class="card">
-            <div class="card-title"><span>Loaded Input — ${state.cadName}</span><span class="${isCoord?'pill-amber':'pill'}">${isCoord?'Point Coordinates (Needs Surface)':state.formatDetected}</span></div>
+            <div class="card-title"><span>Loaded Input — ${state.cadName}</span><span class="${isCoord||state.isOpenShell?'pill-amber':'pill'}">${isCoord?'Point Coordinates (Needs Surface)':(state.isOpenShell?'Open Surface/Shell (Needs Stitch)':state.formatDetected)}</span></div>
             <div class="grid-4">
-              <div class="stat-box"><span class="stat-label">Char. Length</span><span class="stat-value">${c.toFixed(3)} m</span></div>
+              <div class="stat-box"><span class="stat-label">${isExt?'Char. Length':'Hydraulic Dia.'}</span><span class="stat-value">${c.toFixed(3)} m</span></div>
               <div class="stat-box"><span class="stat-label">ΔX / ΔY (${state.units})</span><span class="stat-value" style="color:#fff;">${state.bbox.dx} / ${state.bbox.dy}</span></div>
               <div class="stat-box"><span class="stat-label">ΔZ (${state.units})</span><span class="stat-value" style="color:#fff;">${state.bbox.dz}</span></div>
               <div class="stat-box"><span class="stat-label">Vertices</span><span class="stat-value" style="color:var(--sky);">${state.pointCount.toLocaleString()}</span></div>
             </div>
             <div class="preview-wrap"><canvas id="geoCanvas"></canvas><div class="preview-meta"><span>2D Projection (X–Y)</span><span>${state.parseNote}</span></div></div>
+            ${state.isOpenShell ? `<div class="warn-note"><strong>Open Surface/Shell Detected (0 Solids):</strong> Before extracting the fluid volume or meshing, you must stitch the open faces together in SpaceClaim (<strong>Repair → Stitch</strong>), cap open inlet/outlet ends, and form a closed solid.</div>` : ''}
             ${isCoord ? `<div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
               <span style="font-size:12px;color:var(--amber);">Raw coordinates are <strong>not</strong> yet a solid/surface CAD model.</span>
               <button id="btnDownloadCurve" class="btn-secondary">⬇ Download SpaceClaim-Ready Curve (.txt)</button>
@@ -860,20 +900,20 @@
           <div class="card">
             <div class="card-title">Click-by-Click ${state.solver} Setup</div>
             ${stepCard('s1_1','Step 1.1: Open Workbench & Set Analysis Type','Setup',isOF?`<div class="code-box">mkdir -p openfoam_case/{0,constant/triSurface,system}</div>`:'Drag <strong>Fluid Flow (Fluent)</strong> → right-click <strong>Geometry → Properties</strong> → set <strong>Analysis Type = '+(is2D?'2D':'3D')+'</strong>.','Sets the right solver dimension before meshing.','Matches '+state.dimension+'.')}
-            ${stepCard('s1_2',isCoord?'Step 1.2: Convert Coordinates to Surface':'Step 1.2: Import CAD & Verify Units','Geometry',isCoord?'Use <strong>Download SpaceClaim-Ready Curve (.txt)</strong> above → <strong>Design → Insert → File</strong> → close loop → <strong>Fill</strong>.':'Import <strong>'+state.cadName+'</strong> and confirm <strong>Units = '+state.units.toUpperCase()+'</strong> (scaled to '+c.toFixed(3)+' m in solver).','Prevents 1000× Reynolds number errors.','Bounding box matches expected real-world size.')}
-            ${stepCard('s1_3','Step 1.3: Watertight Check & Stitch','Repair Tab','Use <strong>Repair → Stitch / Gaps</strong> until zero open edges remain.','Open shells cannot be volume-meshed or volume-extracted.','Zero red problem edges remain.')}
-            ${stepCard('s1_4','Step 1.4: Extract '+getDomainName(),'Prepare / Design',isExt?(is2D?`Sketch a <strong>C-Domain</strong> (R = ${(c*15).toFixed(1)} m, wake = ${(c*20).toFixed(1)} m) and subtract the body.`:`Create a 3D <strong>Enclosure</strong> (upstream ${(c*10).toFixed(1)} m, wake ${(c*20).toFixed(1)} m).`):'Cap openings and run <strong>Prepare → Volume Extract</strong> to create the internal fluid body, then suppress the solid walls.','Separates the fluid domain from solid geometry.','Only the fluid volume is active for physics.')}
+            ${stepCard('s1_2',isCoord?'Step 1.2: Convert Coordinates to Surface':'Step 1.2: Import CAD & Verify Units','Geometry',isCoord?'Use <strong>Download SpaceClaim-Ready Curve (.txt)</strong> above → <strong>Design → Insert → File</strong> → close loop → <strong>Fill</strong>.':'Import <strong>'+state.cadName+'</strong> and confirm <strong>Units = '+state.units.toUpperCase()+'</strong> (characteristic length set to '+c.toFixed(3)+' m).','Prevents 1000× Reynolds number errors.','Bounding box matches expected real-world size.')}
+            ${stepCard('s1_3',state.isOpenShell?'Step 1.3: Stitch Open Shell & Cap Openings':'Step 1.3: Watertight Check & Cleanup','Repair Tab',state.isOpenShell?'In SpaceClaim: click <strong>Repair → Stitch</strong> to join the loose IGES/STEP surfaces. Then use <strong>Repair → Missing Faces</strong> or sketch planar caps across the <strong>inlet</strong> and <strong>outlet</strong> openings.':'Use <strong>Repair → Stitch / Gaps</strong> until zero open edges remain.',state.isOpenShell?'Open shells cannot be volume-extracted or meshed until sealed into a closed volume.':'Prevents collapsed cells during meshing.','Zero red problem edges remain.')}
+            ${stepCard('s1_4','Step 1.4: Extract '+getDomainName(),'Prepare / Design',isExt?(is2D?`Sketch a <strong>C-Domain</strong> (R = ${(c*15).toFixed(1)} m, wake = ${(c*20).toFixed(1)} m) and subtract the body.`:`Create a 3D <strong>Enclosure</strong> (upstream ${(c*10).toFixed(1)} m, wake ${(c*20).toFixed(1)} m).`):'Run <strong>Prepare → Volume Extract</strong> → pick the capped <strong>inlet</strong> & <strong>outlet</strong> faces → click the internal pipe face → green checkmark. Suppress the solid walls afterward.','Separates the fluid domain from solid geometry.','Only the fluid volume is active for physics.')}
             ${stepCard('s1_5','Step 1.5: Assign Named Selections','Groups Tab',`Label boundaries: <code class="mono" style="color:#34d399;">inlet</code>, <code class="mono" style="color:#34d399;">outlet</code>, <code class="mono" style="color:#34d399;">wall</code>${is2D?'':', <code class="mono" style="color:#34d399;">symmetry</code> (if applicable)'}.`,'Maps boundary conditions automatically in the solver.','All named selections appear in the tree.')}
           </div>
           <button onclick="goToStage(2)" class="btn-primary">Proceed to Stage 2: Meshing & GCI Plan →</button>
         `;
-        setTimeout(()=>{ drawGeometryPreview(); drawDomainDiagram(); const dl=document.getElementById('btnDownloadCurve'); if(dl) dl.onclick=downloadSpaceClaimCurve; },0);
+        setTimeout(()=>{ drawPointsOnCanvas('geoCanvas', state.previewPoints, state.isCoordFile); drawDomainDiagram(); const dl=document.getElementById('btnDownloadCurve'); if(dl) dl.onclick=downloadSpaceClaimCurve; },0);
       } else if(state.activeStage===2){
         canvas.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h2 style="font-size:19px;font-weight:700;">Stage 2: Meshing Strategy & Grid Independence</h2><span class="pill-sky">${state.dimension} • ${state.solver}</span></div>
           ${stageProgress(['s2_1','s2_2','s2_3','s2_4','s2_5'],'Meshing Checklist')}
           <div class="card">
-            <div class="card-title">Boundary-Layer Specs (y+ = ${state.targetYPlus.toFixed(1)})</div>
+            <div class="card-title">Boundary-Layer Specs (Target y+ = ${state.targetYPlus.toFixed(1)})</div>
             <div class="grid-3">
               <div class="stat-box"><span class="stat-label">First Cell Height (Δs)</span><span class="stat-value">${state.deltaS_mm} mm</span></div>
               <div class="stat-box"><span class="stat-label">BL Thickness (δ)</span><span class="stat-value">${state.delta_mm} mm</span></div>
@@ -884,7 +924,7 @@
             <div class="card-title">Click-by-Click ${state.solver} Meshing</div>
             ${stepCard('s2_1','Step 2.1: Choose Mesh Type','Strategy',is2D?'Use a <strong>Structured Quad / C-Grid</strong>.':'Use <strong>'+(isOF?'snappyHexMesh (Hex + Prism)':'Poly-Hexcore (Fluent Meshing)')+'</strong>.','High accuracy-to-cell-count ratio.','Clean cells displayed.')}
             ${stepCard('s2_2','Step 2.2: Curvature & Refinement','Sizing','Apply <strong>12° curvature normal angle</strong> on walls and refine high-gradient regions (bends, throats, or wake).','Captures separation and pressure drops.','Refinement hugs key features.')}
-            ${stepCard('s2_3','Step 2.3: Inflation Layers','Inflation','Set <strong>First Layer Thickness = '+state.deltaS_mm+' mm</strong>, <strong>'+state.layers+' layers</strong>, <strong>growth rate = 1.15</strong>.','Hits target y+ = '+state.targetYPlus.toFixed(1)+'.','Smooth stacked layers along wall.')}
+            ${stepCard('s2_3','Step 2.3: Inflation Layers','Inflation','Set <strong>First Layer Thickness = '+state.deltaS_mm+' mm</strong>, <strong>'+state.layers+' layers</strong>, <strong>growth rate = 1.15</strong>.',state.targetYPlus<=1.0?'Wall-resolved (y+ ≤ 1): captures viscous sublayer and separation accurately.':'Wall-function (30 ≤ y+ ≤ 300): faster run for attached high-Re flows.','Smooth stacked layers along wall.')}
             ${stepCard('s2_4','Step 2.4: Quality Gate','Audit',isOF?'<code class="mono">checkMesh</code>: Non-orthogonality < 70°, Skewness < 4.0.':'<strong>Min Orthogonal Quality > 0.20</strong>, <strong>Max Skewness < 0.85</strong>.','Prevents divergence.','Mesh passes checks.')}
             ${stepCard('s2_5','Step 2.5: Grid Independence (GCI)','ASME V&V 20','Run Coarse / Medium / Fine grids (r ≈ 1.35) and verify primary output changes < 2%.','Confirms mesh-independent physics.','Delta < 2%.')}
           </div>
@@ -967,13 +1007,14 @@
     function goToStage(n){ state.activeStage=n; renderCurrentStage(); }
     function openModal(){
       pendingGeometry=null;
+      document.getElementById('modalPreviewWrap').style.display='none';
       document.getElementById('mDomain').value=state.domainType;
       document.getElementById('mBCDriver').value=state.bcDriver;
       document.getElementById('mCompressibility').value=state.compressibility;
       document.getElementById('mDimension').value=state.dimension;
       document.getElementById('mSoftware').value=state.solver;
-      document.getElementById('mChord').value=state.flowLength;
       document.getElementById('mUnits').value=state.units;
+      document.getElementById('mChord').value = state.units === 'mm' ? (state.flowLength * 1000).toFixed(2) : state.flowLength.toFixed(4);
       document.getElementById('mSimType').value=state.simType;
       document.getElementById('mFluid').value=state.fluidMedium;
       document.getElementById('mYplus').value=state.targetYPlus.toFixed(1);
@@ -995,13 +1036,12 @@
       const rawChord = Math.max(0.001, parseFloat(document.getElementById('mChord').value)||1.0);
       if (pendingGeometry && pendingGeometry.ok) {
         state.cadName=currentCADFile.name; state.formatDetected=pendingGeometry.format;
-        state.isCoordFile=pendingGeometry.isCoord;
+        state.isCoordFile=pendingGeometry.isCoord; state.isOpenShell=!!pendingGeometry.isOpenShell;
         state.bbox=pendingGeometry.bbox; state.previewPoints=pendingGeometry.sampled;
         state.pointCount=pendingGeometry.count; state.parseNote=pendingGeometry.note;
       }
       const chordM = units==='mm' ? rawChord/1000.0 : rawChord;
 
-      // Map the 4 universal choices to the live backend's regime parameter
       const backendRegime = (domainType === 'internal' && bcDriver === 'pressure') ? 'internal_nozzle' : 'external_aerodynamics';
       const velocity = Math.max(0.1, parseFloat(document.getElementById('mVelocity').value)||40);
       const pinKpa = parseFloat(document.getElementById('mPin').value)||300;
@@ -1037,7 +1077,7 @@
     }
 
     function loadSampleWing(){
-      state.cadName='NACA2412_sample.dat'; state.formatDetected='Airfoil DAT (Sample)'; state.isCoordFile=true;
+      state.cadName='NACA2412_sample.dat'; state.formatDetected='Airfoil DAT (Sample)'; state.isCoordFile=true; state.isOpenShell=false;
       state.domainType='external'; state.bcDriver='velocity'; state.compressibility='incompressible';
       state.dimension='2D'; state.bbox={dx:1.0,dy:0.1234,dz:0.0}; state.previewPoints=SAMPLE_NACA2412.map(p=>[p[0],p[1]]);
       state.pointCount=SAMPLE_NACA2412.length; state.parseNote='Detected 2D coordinate file • 31 normalized coordinates.';
@@ -1058,6 +1098,7 @@
       document.getElementById('mDomain').onchange = syncModalFields;
       document.getElementById('mBCDriver').onchange = syncModalFields;
       document.getElementById('mFluid').onchange = syncModalFields;
+      document.getElementById('mVelocity').oninput = updateDynamicHints;
       const cadBtn=document.getElementById('btnSelectCAD'), cadInput=document.getElementById('cadFileInput');
       cadBtn.onclick = ()=>cadInput.click();
       cadInput.onchange = async (e)=>{
@@ -1067,6 +1108,8 @@
         const st=document.getElementById('cadParseStatus');
         st.style.color=p.ok?'#34d399':'#fbbf24'; st.innerText=p.note;
         if(p.ok){
+          document.getElementById('modalPreviewWrap').style.display='block';
+          setTimeout(()=>drawPointsOnCanvas('modalGeoCanvas', p.sampled, p.isCoord), 0);
           document.getElementById('mDimension').value = p.dim;
           if(p.bbox.dx>0){
             if(p.bbox.dx>20){
@@ -1077,8 +1120,9 @@
               document.getElementById('mChord').value=p.bbox.dx.toFixed(4);
             }
           }
+        } else {
+          document.getElementById('modalPreviewWrap').style.display='none';
         }
-        // Smart auto-defaults only — user can freely change any of the 4 boxes
         const fname = f.name.toLowerCase();
         if (fname.includes('nozzle')) {
           document.getElementById('mDomain').value = 'internal';
