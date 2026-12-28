@@ -122,7 +122,10 @@
     .why-note { margin-top: 8px; padding: 8px 11px; border-left: 3px solid var(--sky); background: rgba(56,189,248,0.06); font-size: 11.5px; color: #cbd5e1; border-radius: 0 6px 6px 0; }
     .verify-note { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--accent); background: rgba(16,185,129,0.06); font-size: 11.5px; color: #d1fae5; border-radius: 0 6px 6px 0; }
     .warn-note { margin-top: 8px; padding: 8px 11px; border-left: 3px solid var(--amber); background: rgba(251,191,36,0.08); font-size: 11.5px; color: #fde68a; border-radius: 0 6px 6px 0; }
-    .code-box { background: #050810; border: 1px solid var(--border-hi); border-radius: 7px; padding: 12px; font-family: ui-monospace, monospace; font-size: 11px; color: var(--sky); overflow-x: auto; line-height: 1.6; white-space: pre-wrap; margin-top: 8px; }
+    .code-wrap { position: relative; margin-top: 8px; }
+    .code-box { background: #050810; border: 1px solid var(--border-hi); border-radius: 7px; padding: 12px 58px 12px 12px; font-family: ui-monospace, monospace; font-size: 11px; color: var(--sky); overflow-x: auto; line-height: 1.6; white-space: pre-wrap; }
+    .copy-btn { position: absolute; top: 8px; right: 8px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 5px; font-size: 10px; font-weight: 600; padding: 4px 8px; cursor: pointer; }
+    .copy-btn:hover { background: #334155; color: #fff; }
     .helper-hint { font-size: 11px; color: var(--muted); background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.2); border-radius: 6px; padding: 7px 10px; margin-top: -6px; margin-bottom: 12px; line-height: 1.45; }
 
     .progress-wrap { margin-bottom: 16px; }
@@ -175,16 +178,16 @@
 
   <main id="landingView">
     <section class="hero">
-      <span class="pill">Prototype v3.1 • Modal Preview & Guided Physics Hints</span>
+      <span class="pill">Prototype v3.2 • Beginner-Ready OpenFOAM & ANSYS Co-Pilot</span>
       <h1>Stop guessing in CFD.<br />Follow <span>click-by-click, physics-verified</span> workflows.</h1>
-      <p>EngineerMind inspects STEP/IGES CAD via OpenCASCADE, shows an instant geometry preview, and builds your exact simulation workflow from 4 universal physics choices.</p>
+      <p>EngineerMind inspects STEP/IGES CAD via OpenCASCADE, shows an instant geometry preview, and generates exact ANSYS click-paths or copy-paste OpenFOAM case files from 4 universal physics choices.</p>
       <div class="hero-cta">
         <button id="btnHeroStart" class="btn-primary">Start New Simulation Case</button>
         <button id="btnHeroDemo" class="btn-secondary">Try Sample NACA 2412 (2D) →</button>
       </div>
       <div class="hero-metrics">
         <div class="metric-card"><div class="num">4-Block Rules</div><div class="lbl">No hardcoded object templates</div></div>
-        <div class="metric-card"><div class="num">STEP / IGES</div><div class="lbl">OpenCASCADE B-Rep inspection</div></div>
+        <div class="metric-card"><div class="num">OpenFOAM Code</div><div class="lbl">Auto-filled copy-paste dicts</div></div>
         <div class="metric-card"><div class="num">Live Preview</div><div class="lbl">Instant modal CAD projection</div></div>
         <div class="metric-card"><div class="num">Python Core</div><div class="lbl">FastAPI deterministic physics</div></div>
       </div>
@@ -192,7 +195,7 @@
     <section class="section-wrap">
       <div class="features-grid">
         <div class="feat-card"><div class="feat-num">1</div><h3>Domain-Agnostic Pipeline</h3><p>Decouples CAD geometry from flow physics so wings, pipes, nozzles, and assemblies all share one verified workflow.</p></div>
-        <div class="feat-card"><div class="feat-num">2</div><h3>Live Physics Hints</h3><p>Guides you on Compressible vs. Incompressible, Hydraulic Diameter (D_h) vs. Chord, and Wall y+ strategy right in the modal.</p></div>
+        <div class="feat-card"><div class="feat-num">2</div><h3>1-Click OpenFOAM Templates</h3><p>Generates auto-filled 0/U, 0/p, controlDict, and turbulenceProperties snippets with Copy buttons.</p></div>
         <div class="feat-card"><div class="feat-num">3</div><h3>Open-Shell Detection</h3><p>Flags 0-solid IGES/STEP shells automatically and gives exact Stitch → Cap → Volume Extract instructions.</p></div>
       </div>
     </section>
@@ -462,6 +465,20 @@
     };
 
     let currentCADFile = null, pendingGeometry = null;
+
+    function copyCodeBlock(btn) {
+      const pre = btn.nextElementSibling;
+      if (!pre) return;
+      navigator.clipboard.writeText(pre.innerText).then(() => {
+        const old = btn.innerText;
+        btn.innerText = "Copied!";
+        setTimeout(() => { btn.innerText = old; }, 1400);
+      });
+    }
+
+    function codeBlock(text) {
+      return `<div class="code-wrap"><button class="copy-btn" onclick="copyCodeBlock(this)">Copy</button><div class="code-box">${text}</div></div>`;
+    }
 
     function getDomainName() {
       if (state.domainType === 'internal') {
@@ -866,6 +883,56 @@
       return bcCard + refOrMonitorCard;
     }
 
+    function renderOpenFOAMStage3Steps() {
+      const nu = (state.mu / Math.max(state.rho, 1e-6)).toExponential(3);
+      const isExt = state.domainType === 'external';
+      const aoaRad = state.aoaDeg * Math.PI / 180;
+      const ux = isExt ? (state.velocity * Math.cos(aoaRad)).toFixed(2) : state.velocity;
+      const uy = isExt ? (state.velocity * Math.sin(aoaRad)).toFixed(2) : 0;
+      const pVal = state.bcDriver === 'pressure' ? (state.poutKpa * 1000).toFixed(0) : (state.poutVelKpa * 1000).toFixed(0);
+      const pInVal = (state.pinKpa * 1000).toFixed(0);
+
+      const uDict = `// File: 0/U
+internalField   uniform (${ux} ${uy} 0);
+boundaryField
+{
+    inlet  { type ${state.bcDriver === 'pressure' ? 'pressureInletOutletVelocity; value uniform (0 0 0);' : `fixedValue; value uniform (${ux} ${uy} 0);`} }
+    outlet { type zeroGradient; }
+    wall   { type noSlip; }
+}`;
+      const pDict = `// File: 0/p
+internalField   uniform ${pVal};
+boundaryField
+{
+    inlet  { type ${state.bcDriver === 'pressure' ? `totalPressure; p0 uniform ${pInVal};` : 'zeroGradient;'} }
+    outlet { type fixedValue; value uniform ${pVal}; }
+    wall   { type zeroGradient; }
+}`;
+      const turbDict = `// File: constant/turbulenceProperties
+simulationType  RAS;
+RAS
+{
+    RASModel        kOmegaSST;
+    turbulence      on;
+    printCoeffs     on;
+}`;
+      const controlDict = `// File: system/controlDict (key lines)
+application     ${state.recommendedOpenFOAM};
+startFrom       startTime;
+startTime       0;
+endTime         500;
+deltaT          1;
+writeInterval   50;`;
+
+      return `
+        ${stepCard('s3_1','Step 3.1: Configure Solver in system/controlDict','Terminal / Editor','Paste these key settings into <code class="mono">system/controlDict</code>:' + codeBlock(controlDict),'Selects the exact OpenFOAM solver matched to your physics.','Solver name matches '+state.recommendedOpenFOAM+'.')}
+        ${stepCard('s3_2','Step 3.2: Set Fluid Viscosity & Turbulence Model','constant/','Kinematic viscosity <code class="mono">nu = '+nu+' m²/s</code> in <code class="mono">constant/transportProperties</code>, and paste into <code class="mono">constant/turbulenceProperties</code>:' + codeBlock(turbDict),'Uses k-omega SST to capture boundary-layer separation accurately.','Files exist inside constant/.')}
+        ${stepCard('s3_3','Step 3.3: Set Velocity & Pressure Boundary Files','0/U & 0/p','Paste your auto-filled initial conditions into <code class="mono">0/U</code> and <code class="mono">0/p</code>:' + codeBlock(uDict) + codeBlock(pDict),'Translates your exact modal inputs into OpenFOAM syntax.','Patch names match your mesh (inlet, outlet, wall).')}
+        ${stepCard('s3_4','Step 3.4: Run the Solver & Log Residuals','Terminal','Run in your case folder (saves a log you can upload in Stage 4):' + codeBlock(`${state.recommendedOpenFOAM} | tee log.${state.recommendedOpenFOAM}`),'Saves every iteration so Stage 4 can audit convergence.','Terminal prints ExecutionTime and ends cleanly.')}
+        ${stepCard('s3_5','Step 3.5: Visualize Results in ParaView','Post-Processing','Open your completed case visually:' + codeBlock(`paraFoam`),'Lets you inspect velocity, pressure drop, and wall shear contours.','Click "Apply" in ParaView to view the flow field.')}
+      `;
+    }
+
     function renderCurrentStage(){
       updateNavBadges(); renderHUD();
       const canvas=document.getElementById('mainCanvas'), c=state.flowLength;
@@ -887,7 +954,7 @@
               <div class="stat-box"><span class="stat-label">Vertices</span><span class="stat-value" style="color:var(--sky);">${state.pointCount.toLocaleString()}</span></div>
             </div>
             <div class="preview-wrap"><canvas id="geoCanvas"></canvas><div class="preview-meta"><span>2D Projection (X–Y)</span><span>${state.parseNote}</span></div></div>
-            ${state.isOpenShell ? `<div class="warn-note"><strong>Open Surface/Shell Detected (0 Solids):</strong> Before extracting the fluid volume or meshing, you must stitch the open faces together in SpaceClaim (<strong>Repair → Stitch</strong>), cap open inlet/outlet ends, and form a closed solid.</div>` : ''}
+            ${state.isOpenShell ? `<div class="warn-note"><strong>Open Surface/Shell Detected (0 Solids):</strong> Before extracting the fluid volume or meshing, stitch the open faces together (<strong>Repair → Stitch</strong>), cap open inlet/outlet ends, and form a closed volume.</div>` : ''}
             ${isCoord ? `<div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
               <span style="font-size:12px;color:var(--amber);">Raw coordinates are <strong>not</strong> yet a solid/surface CAD model.</span>
               <button id="btnDownloadCurve" class="btn-secondary">⬇ Download SpaceClaim-Ready Curve (.txt)</button>
@@ -899,11 +966,19 @@
           </div>
           <div class="card">
             <div class="card-title">Click-by-Click ${state.solver} Setup</div>
-            ${stepCard('s1_1','Step 1.1: Open Workbench & Set Analysis Type','Setup',isOF?`<div class="code-box">mkdir -p openfoam_case/{0,constant/triSurface,system}</div>`:'Drag <strong>Fluid Flow (Fluent)</strong> → right-click <strong>Geometry → Properties</strong> → set <strong>Analysis Type = '+(is2D?'2D':'3D')+'</strong>.','Sets the right solver dimension before meshing.','Matches '+state.dimension+'.')}
-            ${stepCard('s1_2',isCoord?'Step 1.2: Convert Coordinates to Surface':'Step 1.2: Import CAD & Verify Units','Geometry',isCoord?'Use <strong>Download SpaceClaim-Ready Curve (.txt)</strong> above → <strong>Design → Insert → File</strong> → close loop → <strong>Fill</strong>.':'Import <strong>'+state.cadName+'</strong> and confirm <strong>Units = '+state.units.toUpperCase()+'</strong> (characteristic length set to '+c.toFixed(3)+' m).','Prevents 1000× Reynolds number errors.','Bounding box matches expected real-world size.')}
-            ${stepCard('s1_3',state.isOpenShell?'Step 1.3: Stitch Open Shell & Cap Openings':'Step 1.3: Watertight Check & Cleanup','Repair Tab',state.isOpenShell?'In SpaceClaim: click <strong>Repair → Stitch</strong> to join the loose IGES/STEP surfaces. Then use <strong>Repair → Missing Faces</strong> or sketch planar caps across the <strong>inlet</strong> and <strong>outlet</strong> openings.':'Use <strong>Repair → Stitch / Gaps</strong> until zero open edges remain.',state.isOpenShell?'Open shells cannot be volume-extracted or meshed until sealed into a closed volume.':'Prevents collapsed cells during meshing.','Zero red problem edges remain.')}
-            ${stepCard('s1_4','Step 1.4: Extract '+getDomainName(),'Prepare / Design',isExt?(is2D?`Sketch a <strong>C-Domain</strong> (R = ${(c*15).toFixed(1)} m, wake = ${(c*20).toFixed(1)} m) and subtract the body.`:`Create a 3D <strong>Enclosure</strong> (upstream ${(c*10).toFixed(1)} m, wake ${(c*20).toFixed(1)} m).`):'Run <strong>Prepare → Volume Extract</strong> → pick the capped <strong>inlet</strong> & <strong>outlet</strong> faces → click the internal pipe face → green checkmark. Suppress the solid walls afterward.','Separates the fluid domain from solid geometry.','Only the fluid volume is active for physics.')}
-            ${stepCard('s1_5','Step 1.5: Assign Named Selections','Groups Tab',`Label boundaries: <code class="mono" style="color:#34d399;">inlet</code>, <code class="mono" style="color:#34d399;">outlet</code>, <code class="mono" style="color:#34d399;">wall</code>${is2D?'':', <code class="mono" style="color:#34d399;">symmetry</code> (if applicable)'}.`,'Maps boundary conditions automatically in the solver.','All named selections appear in the tree.')}
+            ${isOF ? `
+              ${stepCard('s1_1','Step 1.1: Create Your OpenFOAM Case Folders','Terminal','Open Ubuntu/WSL terminal and run:' + codeBlock(`mkdir -p openfoam_case/{0,constant/triSurface,system}\ncd openfoam_case`),'Every OpenFOAM case needs 0/ (BCs), constant/ (mesh & fluid), and system/ (solver settings).','Three folders appear when you run ls.')}
+              ${stepCard('s1_2','Step 1.2: Place Your Surface Geometry','triSurface','Convert <strong>'+state.cadName+'</strong> to a closed watertight <code class="mono">.stl</code> (in meters) and copy it into <code class="mono">constant/triSurface/</code>. Check it with:' + codeBlock(`surfaceCheck constant/triSurface/model.stl`),'OpenFOAM meshing tools read STL surfaces in meters by default.','Reports a closed surface with no bad edges.')}
+              ${stepCard('s1_3','Step 1.3: Generate Background Domain Mesh','blockMesh','Define your outer domain box in <code class="mono">system/blockMeshDict</code> and run:' + codeBlock(`blockMesh`),'Creates the base grid surrounding or enclosing your geometry.','Ends with "End" and no fatal errors.')}
+              ${stepCard('s1_4','Step 1.4: Extract Sharp Edges','surfaceFeatures','Preserve crisp edges/corners before snapping:' + codeBlock(`surfaceFeatures`),'Stops the mesher from rounding off trailing edges or sharp bends.','Creates .eMesh files inside constant/triSurface/.')}
+              ${stepCard('s1_5','Step 1.5: Verify Patch Names','Boundary','Make sure your boundary patches are named <code class="mono" style="color:#34d399;">inlet</code>, <code class="mono" style="color:#34d399;">outlet</code>, and <code class="mono" style="color:#34d399;">wall</code>.','Matches the auto-filled 0/U and 0/p files in Stage 3.','Listed inside constant/polyMesh/boundary.')}
+            ` : `
+              ${stepCard('s1_1','Step 1.1: Open Workbench & Set Analysis Type','ANSYS Workbench','Drag <strong>Fluid Flow (Fluent)</strong> onto the Project Schematic. Right-click <strong>Geometry → Properties</strong> → set <strong>Analysis Type = '+(is2D?'2D':'3D')+'</strong> → right-click <strong>Geometry → New SpaceClaim Geometry</strong>.','Sets the right solver dimension before meshing.','Matches '+state.dimension+'.')}
+              ${stepCard('s1_2',isCoord?'Step 1.2: Convert Coordinates to Surface':'Step 1.2: Import CAD & Verify Units','SpaceClaim',isCoord?'Click <strong>⬇ Download SpaceClaim-Ready Curve (.txt)</strong> above → in SpaceClaim go to <strong>Design → Insert → File</strong> → close loop → <strong>Fill</strong>.':'Go to <strong>File → Open</strong>, pick <strong>'+state.cadName+'</strong>, and confirm <strong>Units = '+state.units.toUpperCase()+'</strong> (characteristic length = '+c.toFixed(3)+' m).','Prevents 1000× Reynolds number errors.','Bounding box matches real-world size.')}
+              ${stepCard('s1_3',state.isOpenShell?'Step 1.3: Stitch Open Shell & Cap Openings':'Step 1.3: Watertight Check & Cleanup','Repair Tab',state.isOpenShell?'In SpaceClaim: click <strong>Repair → Stitch</strong> to join the loose surfaces. Then use <strong>Repair → Missing Faces</strong> or sketch planar caps across the <strong>inlet</strong> and <strong>outlet</strong> openings.':'Use <strong>Repair → Stitch / Gaps</strong> until zero open edges remain.',state.isOpenShell?'Open shells cannot be volume-extracted or meshed until sealed into a closed volume.':'Prevents collapsed cells during meshing.','Zero red problem edges remain.')}
+              ${stepCard('s1_4','Step 1.4: Extract '+getDomainName(),'Prepare / Design',isExt?(is2D?`Sketch a <strong>C-Domain</strong> (R = ${(c*15).toFixed(1)} m, wake = ${(c*20).toFixed(1)} m) and subtract the body.`:`Create a 3D <strong>Enclosure</strong> (upstream ${(c*10).toFixed(1)} m, wake ${(c*20).toFixed(1)} m).`):'Run <strong>Prepare → Volume Extract</strong> → pick the capped <strong>inlet</strong> & <strong>outlet</strong> faces → click the internal pipe face → green checkmark. Suppress the solid walls afterward.','Separates the fluid domain from solid geometry.','Only the fluid volume is active for physics.')}
+              ${stepCard('s1_5','Step 1.5: Assign Named Selections','Groups Tab',`Press <strong>G</strong> to label boundaries: <code class="mono" style="color:#34d399;">inlet</code>, <code class="mono" style="color:#34d399;">outlet</code>, <code class="mono" style="color:#34d399;">wall</code>${is2D?'':', <code class="mono" style="color:#34d399;">symmetry</code> (if applicable)'}.`,'Maps boundary conditions automatically in Fluent.','All named selections appear in the tree.')}
+            `}
           </div>
           <button onclick="goToStage(2)" class="btn-primary">Proceed to Stage 2: Meshing & GCI Plan →</button>
         `;
@@ -922,11 +997,19 @@
           </div>
           <div class="card">
             <div class="card-title">Click-by-Click ${state.solver} Meshing</div>
-            ${stepCard('s2_1','Step 2.1: Choose Mesh Type','Strategy',is2D?'Use a <strong>Structured Quad / C-Grid</strong>.':'Use <strong>'+(isOF?'snappyHexMesh (Hex + Prism)':'Poly-Hexcore (Fluent Meshing)')+'</strong>.','High accuracy-to-cell-count ratio.','Clean cells displayed.')}
-            ${stepCard('s2_2','Step 2.2: Curvature & Refinement','Sizing','Apply <strong>12° curvature normal angle</strong> on walls and refine high-gradient regions (bends, throats, or wake).','Captures separation and pressure drops.','Refinement hugs key features.')}
-            ${stepCard('s2_3','Step 2.3: Inflation Layers','Inflation','Set <strong>First Layer Thickness = '+state.deltaS_mm+' mm</strong>, <strong>'+state.layers+' layers</strong>, <strong>growth rate = 1.15</strong>.',state.targetYPlus<=1.0?'Wall-resolved (y+ ≤ 1): captures viscous sublayer and separation accurately.':'Wall-function (30 ≤ y+ ≤ 300): faster run for attached high-Re flows.','Smooth stacked layers along wall.')}
-            ${stepCard('s2_4','Step 2.4: Quality Gate','Audit',isOF?'<code class="mono">checkMesh</code>: Non-orthogonality < 70°, Skewness < 4.0.':'<strong>Min Orthogonal Quality > 0.20</strong>, <strong>Max Skewness < 0.85</strong>.','Prevents divergence.','Mesh passes checks.')}
-            ${stepCard('s2_5','Step 2.5: Grid Independence (GCI)','ASME V&V 20','Run Coarse / Medium / Fine grids (r ≈ 1.35) and verify primary output changes < 2%.','Confirms mesh-independent physics.','Delta < 2%.')}
+            ${isOF ? `
+              ${stepCard('s2_1','Step 2.1: Generate Hex-Dominant Mesh','snappyHexMesh','Configure <code class="mono">system/snappyHexMeshDict</code> (enable castellation, snapping, and addLayers) and run:' + codeBlock(`snappyHexMesh -overwrite`),'Snaps the background mesh tightly to your STL geometry.','Creates polyMesh inside constant/.')}
+              ${stepCard('s2_2','Step 2.2: Set Wall Inflation Layers','addLayersControls','Set <strong>firstLayerThickness</strong> = <code class="mono">'+(state.deltaS_mm/1000).toExponential(3)+' m</code>, <strong>nSurfaceLayers</strong> = <code class="mono">'+state.layers+'</code>, <strong>expansionRatio</strong> = <code class="mono">1.15</code>.','Locks in your target y+ = '+state.targetYPlus.toFixed(1)+'.','Thin stacked layers hug the wall.')}
+              ${stepCard('s2_3','Step 2.3: Run Mesh Quality Gate','checkMesh','Run OpenFOAM’s built-in mesh checker:' + codeBlock(`checkMesh`),'Verifies cell shapes before wasting solver time.','Must print "Mesh OK" with zero negative volumes.')}
+              ${stepCard('s2_4','Step 2.4: Inspect Mesh Visually','ParaView','Open the mesh in ParaView to verify inflation layers and refinement zones:' + codeBlock(`paraFoam`),'Catching bad cells visually saves hours of debugging.','Refinement hugs bends, throats, or wake.')}
+              ${stepCard('s2_5','Step 2.5: Grid Independence (GCI)','ASME V&V 20','Run Coarse / Medium / Fine grids (r ≈ 1.35) and verify primary output changes < 2%.','Confirms mesh-independent physics.','Delta < 2%.')}
+            ` : `
+              ${stepCard('s2_1','Step 2.1: Choose Mesh Type','Strategy',is2D?'Use a <strong>Structured Quad / C-Grid</strong>.':'Use <strong>Poly-Hexcore (Fluent Meshing)</strong>.','High accuracy-to-cell-count ratio.','Clean cells displayed.')}
+              ${stepCard('s2_2','Step 2.2: Curvature & Refinement','Sizing','Apply <strong>12° curvature normal angle</strong> on walls and refine high-gradient regions (bends, throats, or wake).','Captures separation and pressure drops.','Refinement hugs key features.')}
+              ${stepCard('s2_3','Step 2.3: Inflation Layers','Inflation','Set <strong>First Layer Thickness = '+state.deltaS_mm+' mm</strong>, <strong>'+state.layers+' layers</strong>, <strong>growth rate = 1.15</strong>.',state.targetYPlus<=1.0?'Wall-resolved (y+ ≤ 1): captures viscous sublayer and separation accurately.':'Wall-function (30 ≤ y+ ≤ 300): faster run for attached high-Re flows.','Smooth stacked layers along wall.')}
+              ${stepCard('s2_4','Step 2.4: Quality Gate','Audit','Check Mesh Metrics: <strong>Min Orthogonal Quality > 0.20</strong> and <strong>Max Skewness < 0.85</strong>.','Prevents divergence.','Workbench shows green checkmark.')}
+              ${stepCard('s2_5','Step 2.5: Grid Independence (GCI)','ASME V&V 20','Run Coarse / Medium / Fine grids (r ≈ 1.35) and verify primary output changes < 2%.','Confirms mesh-independent physics.','Delta < 2%.')}
+            `}
           </div>
           <button onclick="goToStage(3)" class="btn-primary">Proceed to Stage 3: Solver & BCs →</button>
         `;
@@ -940,11 +1023,13 @@
           ${renderStage3Cards()}
           <div class="card">
             <div class="card-title">Click-by-Click ${state.solver} Setup</div>
-            ${stepCard('s3_1','Step 3.1: Select Solver','General',isOF?'Set <code class="mono">application '+state.recommendedOpenFOAM+';</code> in <code class="mono">controlDict</code>.':'Select <strong>'+state.recommendedSolverType+'</strong> (enable <strong>Double Precision</strong>).','Matched to Ma = '+state.mach+' and '+state.simType+'.','No warnings in console.')}
-            ${stepCard('s3_2','Step 3.2: Physics & Turbulence Models','Models',(isComp?'Enable <strong>Energy Equation = ON</strong> and set fluid to <strong>Ideal Gas</strong>. ':'Keep Energy OFF unless solving heat transfer. ')+'Set viscous model to <strong>'+state.recommendedTurb+'</strong>.','Matches compressibility and boundary-layer physics.','Active models match setup.')}
-            ${stepCard('s3_3','Step 3.3: Apply '+BC_LABELS[state.bcDriver],'Boundary Conditions','Assign <strong>inlet</strong> = <strong>'+BC_LABELS[state.bcDriver]+'</strong> using the exact values in the card above, <strong>outlet</strong> = Pressure Outlet, and <strong>wall</strong> = No-Slip Wall.','Matches your known engineering inputs directly.','No unassigned boundaries.')}
-            ${stepCard('s3_4','Step 3.4: 2nd-Order Discretization','Methods','Use <strong>Coupled</strong> pressure-velocity coupling and <strong>Second-Order Upwind</strong> schemes.','Reduces numerical diffusion.','Methods show 2nd-order.')}
-            ${stepCard('s3_5','Step 3.5: Monitors & Solve','Monitors','Track residuals (<strong>1e-5</strong>) plus primary output monitors ('+(isExt?'Cl, Cd':'Mass Flow balance, '+(isComp?'Exit Mach':'Pressure Drop ΔP'))+'). Hybrid Initialize and Run.','Catches false convergence early.','Monitors stabilize flat.')}
+            ${isOF ? renderOpenFOAMStage3Steps() : `
+              ${stepCard('s3_1','Step 3.1: Select Solver','Setup → General','Double-click <strong>Setup</strong> (check <strong>Double Precision</strong>) → select <strong>'+state.recommendedSolverType+'</strong>.','Matched to Ma = '+state.mach+' and '+state.simType+'.','No warnings in console.')}
+              ${stepCard('s3_2','Step 3.2: Physics & Turbulence Models','Setup → Models',(isComp?'Enable <strong>Energy Equation = ON</strong> and set fluid to <strong>Ideal Gas</strong>. ':'Keep Energy OFF unless solving heat transfer. ')+'Set viscous model to <strong>'+state.recommendedTurb+'</strong>.','Matches compressibility and boundary-layer physics.','Active models match setup.')}
+              ${stepCard('s3_3','Step 3.3: Apply '+BC_LABELS[state.bcDriver],'Boundary Conditions','Assign <strong>inlet</strong> = <strong>'+BC_LABELS[state.bcDriver]+'</strong> using the exact values in the card above, <strong>outlet</strong> = Pressure Outlet, and <strong>wall</strong> = No-Slip Wall.','Matches your known engineering inputs directly.','No unassigned boundaries.')}
+              ${stepCard('s3_4','Step 3.4: 2nd-Order Discretization','Solution → Methods','Use <strong>Coupled</strong> pressure-velocity coupling and <strong>Second-Order Upwind</strong> schemes.','Reduces numerical diffusion.','Methods show 2nd-order.')}
+              ${stepCard('s3_5','Step 3.5: Monitors & Solve','Report Definitions','Track residuals (<strong>1e-5</strong>) plus primary output monitors ('+(isExt?'Cl, Cd':'Mass Flow balance, '+(isComp?'Exit Mach':'Pressure Drop ΔP'))+'). Click <strong>Initialization → Hybrid</strong>, then <strong>Run Calculation</strong>.','Catches false convergence early.','Monitors stabilize flat.')}
+            `}
           </div>
           <button onclick="goToStage(4)" class="btn-primary">Proceed to Stage 4: Output Diagnostics →</button>
         `;
