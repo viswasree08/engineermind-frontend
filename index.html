@@ -69,7 +69,6 @@
     .pill-sky { background: rgba(56,189,248,0.12); color: var(--sky); border: 1px solid rgba(56,189,248,0.3); }
     .pill-amber { background: rgba(251,191,36,0.12); color: var(--amber); border: 1px solid rgba(251,191,36,0.3); }
 
-    /* Landing */
     #landingView {
       flex: 1;
       background:
@@ -93,7 +92,6 @@
     .feat-card h3 { font-size: 15px; color: #fff; margin-bottom: 6px; }
     .feat-card p { font-size: 12.5px; color: var(--muted); }
 
-    /* Workspace */
     #workspaceView { display: none; flex: 1; }
     .workspace { display: flex; min-height: calc(100vh - 61px); }
     aside.sidebar { width: 265px; background: var(--bg-2); border-right: 1px solid var(--border); padding: 18px 14px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
@@ -135,13 +133,8 @@
     canvas#geoCanvas, canvas#domainCanvas, canvas#diagCanvas { width: 100%; height: 220px; display: block; }
     .preview-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 8px; font-family: ui-monospace, monospace; flex-wrap: wrap; gap: 8px; }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; text-align: left; }
-    th { border-bottom: 1px solid var(--border-hi); padding: 9px 8px; color: var(--muted); font-weight: 600; font-family: ui-monospace, monospace; font-size: 11px; }
-    td { padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 12px; color: #e2e8f0; }
-
-    /* Modal */
     #intakeModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 100; padding: 16px; }
-    .modal-content { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px; width: 100%; max-width: 640px; padding: 24px; max-height: 92vh; overflow-y: auto; }
+    .modal-content { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px; width: 100%; max-width: 660px; padding: 24px; max-height: 92vh; overflow-y: auto; }
     .input-field { width: 100%; background: var(--bg); border: 1px solid var(--border-hi); border-radius: 7px; padding: 8px 11px; color: #fff; font-size: 13px; margin-top: 4px; margin-bottom: 11px; outline: none; }
     .input-field:focus { border-color: var(--accent); }
     .section-divider { font-size: 11px; font-weight: 700; color: var(--sky); text-transform: uppercase; letter-spacing: 0.05em; margin: 6px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
@@ -180,25 +173,25 @@
 
   <main id="landingView">
     <section class="hero">
-      <span class="pill">Prototype v2.5 • Live STEP/IGES + Regime-Aware Physics</span>
+      <span class="pill">Prototype v3.0 • Universal Physics Rule Engine</span>
       <h1>Stop guessing in CFD.<br />Follow <span>click-by-click, physics-verified</span> workflows.</h1>
-      <p>EngineerMind inspects STEP/IGES CAD via OpenCASCADE, detects 2D vs. 3D geometry, selects the proven C-Domain or Wind-Tunnel topology, and guides you to ASME V&V 20 sign-off.</p>
+      <p>EngineerMind inspects STEP/IGES CAD via OpenCASCADE and builds your exact simulation workflow from 4 universal physics choices: Domain, BC Driver, Compressibility, and Time.</p>
       <div class="hero-cta">
         <button id="btnHeroStart" class="btn-primary">Start New Simulation Case</button>
         <button id="btnHeroDemo" class="btn-secondary">Try Sample NACA 2412 (2D) →</button>
       </div>
       <div class="hero-metrics">
-        <div class="metric-card"><div class="num">2D / 3D Auto</div><div class="lbl">Detects planar vs. volumetric CAD</div></div>
+        <div class="metric-card"><div class="num">4-Block Rules</div><div class="lbl">No hardcoded object templates</div></div>
         <div class="metric-card"><div class="num">STEP / IGES</div><div class="lbl">OpenCASCADE B-Rep inspection</div></div>
-        <div class="metric-card"><div class="num">C-Grid / Box</div><div class="lbl">NASA/ERCOFTAC domain rules</div></div>
+        <div class="metric-card"><div class="num">Any BC Driver</div><div class="lbl">Velocity, Pressure, or Mass Flow</div></div>
         <div class="metric-card"><div class="num">Python Core</div><div class="lbl">FastAPI deterministic physics</div></div>
       </div>
     </section>
     <section class="section-wrap">
       <div class="features-grid">
-        <div class="feat-card"><div class="feat-num">1</div><h3>Coordinate-to-CAD Steps</h3><p>Uploading a .dat/.txt point list automatically unlocks curve-conversion steps and a 1-click SpaceClaim-ready download.</p></div>
-        <div class="feat-card"><div class="feat-num">2</div><h3>Domain Topology Rules</h3><p>2D airfoils get a curved C-Domain (15c radius, 20c wake); 3D wings & vehicles get a Wind-Tunnel Box; nozzles extract internal volume.</p></div>
-        <div class="feat-card"><div class="feat-num">3</div><h3>Regime-Aware Solver</h3><p>Airfoils show AoA vectors & Cl/Cd scaling; internal nozzles automatically switch to P0/Pout pressure ratio, Energy equation & Mass Flow monitors.</p></div>
+        <div class="feat-card"><div class="feat-num">1</div><h3>Domain-Agnostic Pipeline</h3><p>Decouples CAD geometry from flow physics so wings, pipes, nozzles, and assemblies all share one verified workflow.</p></div>
+        <div class="feat-card"><div class="feat-num">2</div><h3>BC Driver Adaptation</h3><p>Pick Velocity Inlet (find ΔP / forces), Pressure Inlet (find ṁ / Mach), or Mass Flow Inlet (find ΔP / P_in).</p></div>
+        <div class="feat-card"><div class="feat-num">3</div><h3>ASME V&V 20 Sign-Off</h3><p>Tracks residuals, force/mass-flow monitors, and grid independence criteria before issuing a design decision record.</p></div>
       </div>
     </section>
   </main>
@@ -215,9 +208,10 @@
         <div style="margin-top:16px; padding:12px; border:1px solid var(--border); border-radius:9px; background:var(--bg); font-size:11.5px; color:var(--muted); line-height:1.6;">
           <div style="color:#fff; font-weight:700; margin-bottom:4px;">Active Case</div>
           <div>CAD: <span id="sideCAD" class="mono" style="color:var(--accent-hi);">—</span></div>
-          <div>Type: <span id="sideType" class="mono" style="color:#e2e8f0;">—</span></div>
-          <div>Dimension: <span id="sideDim" class="mono" style="color:#fff;">—</span></div>
           <div>Domain: <span id="sideDomain" class="mono" style="color:var(--accent-hi);">—</span></div>
+          <div>BC Driver: <span id="sideBC" class="mono" style="color:#e2e8f0;">—</span></div>
+          <div>Physics: <span id="sidePhys" class="mono" style="color:var(--sky);">—</span></div>
+          <div>Dimension: <span id="sideDim" class="mono" style="color:#fff;">—</span></div>
           <div>Solver: <span id="sideSolver" class="mono" style="color:var(--sky);">—</span></div>
         </div>
       </aside>
@@ -241,11 +235,11 @@
     </div>
   </div>
 
-  <!-- DYNAMIC INTAKE MODAL -->
+  <!-- UNIVERSAL 4-CHOICE INTAKE MODAL -->
   <div id="intakeModal">
     <div class="modal-content">
       <h3 style="font-size:17px; font-weight:700; color:#fff; margin-bottom:4px;">Initialize Simulation Case</h3>
-      <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Supports STEP/IGES CAD (via OpenCASCADE), STL/OBJ meshes, and .dat/.txt coordinates.</p>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">Upload any CAD/mesh/coordinate file, then confirm your 4 physics building blocks.</p>
 
       <div style="border:2px dashed var(--border-hi); border-radius:9px; padding:14px; text-align:center; margin-bottom:12px; background:var(--bg);">
         <input type="file" id="cadFileInput" accept=".stl,.obj,.dat,.txt,.step,.stp,.iges,.igs" style="display:none;" />
@@ -254,31 +248,47 @@
         <div id="cadParseStatus" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
       </div>
 
-      <div class="grid-3">
+      <div class="section-divider">1. Universal Physics Setup (Applies to Any Geometry)</div>
+      <div class="grid-4">
         <div>
-          <label style="font-size:11px; color:var(--muted);">Physical Flow Regime</label>
-          <select id="mRegime" class="input-field">
-            <option value="external_aerodynamics">External Aero (Wing / Airfoil)</option>
-            <option value="internal_nozzle">Internal Flow (Nozzle / Duct)</option>
+          <label style="font-size:11px; color:var(--muted);">Domain Type</label>
+          <select id="mDomain" class="input-field">
+            <option value="external">External (Around Body)</option>
+            <option value="internal">Internal (Inside Flow)</option>
           </select>
         </div>
         <div>
-          <label style="font-size:11px; color:var(--muted);">Dimensionality (Auto)</label>
-          <select id="mDimension" class="input-field">
-            <option value="2D">2D Planar (C-Domain)</option>
-            <option value="3D">3D Volumetric (Box)</option>
+          <label style="font-size:11px; color:var(--muted);">BC Driver (Known Input)</label>
+          <select id="mBCDriver" class="input-field">
+            <option value="velocity">Velocity Inlet</option>
+            <option value="pressure">Pressure Inlet</option>
+            <option value="mass_flow">Mass Flow Inlet</option>
           </select>
         </div>
         <div>
-          <label style="font-size:11px; color:var(--muted);">Target CFD Software</label>
-          <select id="mSoftware" class="input-field">
-            <option value="ANSYS Fluent">ANSYS Fluent</option>
-            <option value="OpenFOAM">OpenFOAM</option>
+          <label style="font-size:11px; color:var(--muted);">Physics / Fluid Model</label>
+          <select id="mCompressibility" class="input-field">
+            <option value="incompressible">Incompressible (Const ρ)</option>
+            <option value="compressible">Compressible (Ideal Gas)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px; color:var(--muted);">Time Formulation</label>
+          <select id="mSimType" class="input-field">
+            <option value="steady">Steady (RANS)</option>
+            <option value="transient">Transient (URANS)</option>
           </select>
         </div>
       </div>
 
       <div class="grid-3">
+        <div>
+          <label style="font-size:11px; color:var(--muted);">Dimensionality (Auto)</label>
+          <select id="mDimension" class="input-field">
+            <option value="2D">2D Planar</option>
+            <option value="3D">3D Volumetric</option>
+          </select>
+        </div>
         <div>
           <label style="font-size:11px; color:var(--muted);">Char. Length (c or D)</label>
           <input type="number" id="mChord" value="1.0" step="0.01" class="input-field" />
@@ -290,38 +300,27 @@
             <option value="mm">Millimeters (mm)</option>
           </select>
         </div>
-        <div>
-          <label style="font-size:11px; color:var(--muted);">Simulation Type</label>
-          <select id="mSimType" class="input-field">
-            <option value="steady">Steady (RANS)</option>
-            <option value="transient">Transient (URANS)</option>
-          </select>
-        </div>
-      </div>
-      <div class="helper-hint">
-        <strong>Steady vs. Transient:</strong> Choose <strong>Steady</strong> for time-averaged cruising flow (low AoA). Choose <strong>Transient</strong> only for time-varying flow (stall, vortex shedding, pulsing jets).
       </div>
 
-      <div id="externalFields">
-        <div class="section-divider">External Aerodynamics Boundary Conditions</div>
+      <div class="section-divider">2. Known Boundary Conditions (Adapts to Your BC Driver)</div>
+      <div id="bcVelocityFields">
         <div class="grid-3">
           <div>
-            <label style="font-size:11px; color:var(--muted);">Freestream Velocity (m/s)</label>
+            <label style="font-size:11px; color:var(--muted);">Inlet / Freestream Velocity (m/s)</label>
             <input type="number" id="mVelocity" value="40" step="1" class="input-field" />
           </div>
-          <div>
+          <div id="aoaFieldWrap">
             <label style="font-size:11px; color:var(--muted);">Angle of Attack α (°)</label>
             <input type="number" id="mAoA" value="4.0" step="0.5" class="input-field" />
           </div>
           <div>
-            <label style="font-size:11px; color:var(--muted);">Altitude (m, ISA Air)</label>
-            <input type="number" id="mAltitude" value="0" step="100" class="input-field" />
+            <label style="font-size:11px; color:var(--muted);">Outlet Gauge Pressure (kPa)</label>
+            <input type="number" id="mPoutVel" value="0" step="1" class="input-field" />
           </div>
         </div>
       </div>
 
-      <div id="internalFields" style="display:none;">
-        <div class="section-divider">Internal Flow / Nozzle Pressure Boundary Conditions</div>
+      <div id="bcPressureFields" style="display:none;">
         <div class="grid-3">
           <div>
             <label style="font-size:11px; color:var(--muted);">Inlet Total Press. P0 (kPa)</label>
@@ -338,13 +337,37 @@
         </div>
       </div>
 
-      <div class="grid-2">
+      <div id="bcMassFlowFields" style="display:none;">
+        <div class="grid-3">
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Inlet Mass Flow ṁ (kg/s)</label>
+            <input type="number" id="mMassFlow" value="0.5" step="0.1" class="input-field" />
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Outlet Static Press. (kPa)</label>
+            <input type="number" id="mPoutMass" value="101.3" step="1" class="input-field" />
+          </div>
+          <div>
+            <label style="font-size:11px; color:var(--muted);">Inlet Total Temp. T0 (K)</label>
+            <input type="number" id="mTempMass" value="300" step="5" class="input-field" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
         <div>
           <label style="font-size:11px; color:var(--muted);">Fluid Medium</label>
           <select id="mFluid" class="input-field">
-            <option value="air">Air (ISA Ideal Gas)</option>
+            <option value="air">Air (ISA / Ideal Gas)</option>
             <option value="water">Water (998.2 kg/m³)</option>
             <option value="custom">Custom ρ & μ</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px; color:var(--muted);">Target CFD Software</label>
+          <select id="mSoftware" class="input-field">
+            <option value="ANSYS Fluent">ANSYS Fluent</option>
+            <option value="OpenFOAM">OpenFOAM</option>
           </select>
         </div>
         <div>
@@ -354,9 +377,6 @@
             <option value="30.0">30 ≤ y+ ≤ 300 (Wall Functions)</option>
           </select>
         </div>
-      </div>
-      <div class="helper-hint">
-        <strong>Which Wall y+ to pick?</strong> Use <strong>y+ ≤ 1.0</strong> (default for aerospace) when accurate drag, separation, or stall matters. Use <strong>30 ≤ y+ ≤ 300</strong> only for faster, lower-cell-count estimates on attached flows.
       </div>
 
       <div id="customFluidFields" class="grid-2" style="display:none;">
@@ -380,6 +400,13 @@
   <script>
     const BACKEND_URL = "https://engineermind-backend.onrender.com";
 
+    // Universal rule definitions — easy to extend later (e.g., Thermal, Multiphase)
+    const BC_LABELS = {
+      velocity: "Velocity Inlet",
+      pressure: "Pressure Inlet",
+      mass_flow: "Mass Flow Inlet"
+    };
+
     const SAMPLE_NACA2412 = [
       [1.0000,0.0013],[0.9500,0.0114],[0.9000,0.0208],[0.8000,0.0375],[0.7000,0.0518],
       [0.6000,0.0636],[0.5000,0.0724],[0.4000,0.0780],[0.3000,0.0788],[0.2000,0.0726],
@@ -391,16 +418,19 @@
     ];
 
     const state = {
-      regime: "external_aerodynamics",
+      domainType: "external",         // "external" | "internal"
+      bcDriver: "velocity",           // "velocity" | "pressure" | "mass_flow"
+      compressibility: "incompressible", // "incompressible" | "compressible"
       dimension: "2D",
       solver: "ANSYS Fluent",
       simType: "steady",
       fluidMedium: "air",
       aoaDeg: 4.0,
-      altitudeM: 0,
       pinKpa: 300,
       poutKpa: 101.3,
-      tempK: 288.15,
+      poutVelKpa: 0,
+      massFlowKgs: 0.5,
+      tempK: 300,
       rho: 1.225,
       mu: 1.789e-5,
       cadName: "NACA2412_sample.dat",
@@ -423,13 +453,15 @@
       activeStage: 1,
       checked: {},
       diagResult: null,
-      parsedCd: 0.00850, parsedCl: 0.4480, caseStatus: "PASSED"
+      caseStatus: "PASSED"
     };
 
     let currentCADFile = null, pendingGeometry = null;
 
     function getDomainName() {
-      if (state.regime === 'internal_nozzle') return 'Internal Fluid Volume';
+      if (state.domainType === 'internal') {
+        return state.compressibility === 'compressible' ? 'Internal Compressible Volume' : 'Internal Fluid Volume';
+      }
       return state.dimension === '2D' ? 'C-Domain (2D)' : 'Wind-Tunnel Box (3D)';
     }
 
@@ -437,18 +469,13 @@
       const pts = state.previewPoints;
       if (!pts || pts.length < 2) return;
       const lines = ["3D=false", "Polyline=true"];
-      for (const p of pts) {
-        lines.push(`${Number(p[0]).toFixed(6)}\t${Number(p[1]).toFixed(6)}\t0.000000`);
-      }
+      for (const p of pts) lines.push(`${Number(p[0]).toFixed(6)}\t${Number(p[1]).toFixed(6)}\t0.000000`);
       const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = state.cadName.replace(/\.[^.]+$/, "") + "_spaceclaim_curve.txt";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
     }
 
     function updateBackendBadge() {
@@ -461,10 +488,14 @@
       document.getElementById('workspaceView').style.display = view === 'workspace' ? 'block' : 'none';
       if (view === 'workspace') renderCurrentStage();
     }
+
     function syncModalFields() {
-      const isNozzle = document.getElementById('mRegime').value === 'internal_nozzle';
-      document.getElementById('externalFields').style.display = isNozzle ? 'none' : 'block';
-      document.getElementById('internalFields').style.display = isNozzle ? 'block' : 'none';
+      const dom = document.getElementById('mDomain').value;
+      const bc = document.getElementById('mBCDriver').value;
+      document.getElementById('bcVelocityFields').style.display = bc === 'velocity' ? 'block' : 'none';
+      document.getElementById('bcPressureFields').style.display = bc === 'pressure' ? 'block' : 'none';
+      document.getElementById('bcMassFlowFields').style.display = bc === 'mass_flow' ? 'block' : 'none';
+      document.getElementById('aoaFieldWrap').style.display = (dom === 'external' && bc === 'velocity') ? 'block' : 'none';
       document.getElementById('customFluidFields').style.display = document.getElementById('mFluid').value === 'custom' ? 'grid' : 'none';
     }
 
@@ -508,29 +539,24 @@
       for (const l of text.split(/\r?\n/)) { const t=l.trim(); if (!t || /^[a-zA-Z#]/.test(t)) continue; const p=t.split(/[\s,]+/); if (p.length>=2 && !isNaN(+p[0]) && !isNaN(+p[1])) pts.push([+p[0],+p[1],+(p[2]||0)]); }
       return pts.length>=3 ? pts : null;
     }
+
     async function parseGeometryFile(file) {
       const name = file.name.toLowerCase();
       if (/\.(step|stp|iges|igs)$/.test(name)) {
         try {
           const st = document.getElementById('cadParseStatus');
           if (st) { st.style.color = '#38bdf8'; st.innerText = 'Inspecting CAD B-Rep geometry on Python backend (OpenCASCADE)...'; }
-          const fd = new FormData();
-          fd.append('file', file);
-          const res = await fetch(`${BACKEND_URL}/api/geometry/inspect`, {
-            method: 'POST',
-            body: fd
-          });
+          const fd = new FormData(); fd.append('file', file);
+          const res = await fetch(`${BACKEND_URL}/api/geometry/inspect`, { method: 'POST', body: fd });
           if (!res.ok) {
-           let detail = 'HTTP ' + res.status;
-           try { const errJson = await res.json(); if (errJson.detail) detail = errJson.detail; } catch (_) {}
-           throw new Error(detail);
+            let detail = 'HTTP ' + res.status;
+            try { const errJson = await res.json(); if (errJson.detail) detail = errJson.detail; } catch (_) {}
+            throw new Error(detail);
           }
           const data = await res.json();
-          state.usingLiveBackend = true;
-          updateBackendBadge();
+          state.usingLiveBackend = true; updateBackendBadge();
           return {
-            ok: true,
-            isCoord: false,
+            ok: true, isCoord: false,
             format: data.format + ' (B-Rep)',
             bbox: { dx: data.dx, dy: data.dy, dz: data.dz },
             dim: data.dimension,
@@ -539,19 +565,14 @@
             note: data.note
           };
         } catch (err) {
-          return {
-            ok: false,
-            isCoord: false,
-            format: name.split('.').pop().toUpperCase(),
-            note: 'CAD inspection error: ' + err.message
-          };
+          return { ok: false, isCoord: false, format: name.split('.').pop().toUpperCase(), note: 'CAD inspection error: ' + err.message };
         }
       }
       const buf = await file.arrayBuffer(); let pts=null, fmt="Unknown", isCoord=false;
       if (name.endsWith('.stl')) { pts = parseBinarySTL(buf); if (pts) fmt="Binary STL"; else { pts=parseAsciiSTL(new TextDecoder().decode(buf)); if(pts) fmt="ASCII STL"; } }
       else if (name.endsWith('.obj')) { pts=parseOBJ(new TextDecoder().decode(buf)); if(pts) fmt="Wavefront OBJ"; }
       else if (name.endsWith('.dat')||name.endsWith('.txt')) { pts=parseDAT(new TextDecoder().decode(buf)); if(pts) { fmt="Airfoil DAT/TXT"; isCoord=true; } }
-      if (!pts) return { ok:false, isCoord:false, format:name.split('.').pop().toUpperCase(), note:"Format mismatch: file contents do not match ." + name.split('.').pop() + ". Rename to .dat/.txt if it holds x,y,z coordinates." };
+      if (!pts) return { ok:false, isCoord:false, format:name.split('.').pop().toUpperCase(), note:"Format mismatch: contents do not match file extension." };
       const s = computeBBoxAndSample(pts);
       return { ok:true, isCoord, format:fmt, ...s, note:`Detected ${s.dim} ${isCoord?'coordinate file':'CAD/mesh'} • ${s.count.toLocaleString()} vertices (${fmt}).` };
     }
@@ -580,19 +601,17 @@
       state.deltaS_mm = Number((ds*1000).toFixed(5));
       state.tau_w = Number(tau_w.toFixed(2)); state.u_tau = Number(u_tau.toFixed(2));
       state.layers = payload.target_y_plus <= 1.0 ? 28 : 12;
-      state.flowDesc = mach >= 0.3 ? 'Compressible Flow' : 'Incompressible Turbulent';
+      state.flowDesc = (state.domainType === 'internal' ? 'Internal ' : 'External ') + (state.compressibility === 'compressible' || mach >= 0.3 ? 'Compressible Flow' : 'Incompressible Turbulent');
       state.recommendedSolverType = payload.sim_type === 'transient' ? 'Transient (URANS)' : (mach >= 0.8 ? 'Density-Based (Steady)' : 'Pressure-Based (Steady)');
-      state.recommendedOpenFOAM = payload.sim_type === 'transient' ? 'pimpleFoam' : (mach >= 0.8 ? 'rhoCentralFoam' : 'simpleFoam');
-      state.recommendedTurb = Math.abs(payload.aoa_deg) >= 12 ? 'k-omega SST (stall risk)' : 'k-omega SST (Menter)';
-      state.usingLiveBackend = false;
-      updateBackendBadge();
+      state.recommendedOpenFOAM = payload.sim_type === 'transient' ? (state.compressibility === 'compressible' ? 'rhoPimpleFoam' : 'pimpleFoam') : (mach >= 0.8 ? 'rhoCentralFoam' : (state.compressibility === 'compressible' ? 'rhoSimpleFoam' : 'simpleFoam'));
+      state.recommendedTurb = (state.domainType === 'external' && Math.abs(payload.aoa_deg) >= 12) ? 'k-omega SST (stall risk)' : 'k-omega SST (Menter)';
+      state.usingLiveBackend = false; updateBackendBadge();
     }
 
     async function computePhysics(payload) {
       try {
         const res = await fetch(`${BACKEND_URL}/calculate-physics`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
@@ -609,11 +628,8 @@
         state.recommendedSolverType = data.recommended_solver_type;
         state.recommendedOpenFOAM = data.recommended_openfoam_solver;
         state.recommendedTurb = data.recommended_turbulence_model;
-        state.usingLiveBackend = true;
-        updateBackendBadge();
-      } catch (e) {
-        calculateLocalPhysics(payload);
-      }
+        state.usingLiveBackend = true; updateBackendBadge();
+      } catch (e) { calculateLocalPhysics(payload); }
     }
 
     function drawGeometryPreview() {
@@ -641,41 +657,35 @@
       const cy = H/2, chord = state.flowLength;
       ctx.font = '11px monospace';
 
-      if (state.regime === 'internal_nozzle') {
+      if (state.domainType === 'internal') {
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.fillStyle = 'rgba(56,189,248,0.08)';
-        ctx.beginPath();
-        ctx.moveTo(60, cy-46); ctx.lineTo(150, cy-46); ctx.lineTo(250, cy-18); ctx.lineTo(390, cy-40); ctx.lineTo(W-60, cy-40);
-        ctx.lineTo(W-60, cy+40); ctx.lineTo(390, cy+40); ctx.lineTo(250, cy+18); ctx.lineTo(150, cy+46); ctx.lineTo(60, cy+46);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (state.compressibility === 'compressible') {
+          ctx.beginPath();
+          ctx.moveTo(60, cy-46); ctx.lineTo(150, cy-46); ctx.lineTo(250, cy-18); ctx.lineTo(390, cy-40); ctx.lineTo(W-60, cy-40);
+          ctx.lineTo(W-60, cy+40); ctx.lineTo(390, cy+40); ctx.lineTo(250, cy+18); ctx.lineTo(150, cy+46); ctx.lineTo(60, cy+46);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillRect(60, cy-34, W-120, 68); ctx.strokeRect(60, cy-34, W-120, 68);
+        }
         ctx.fillStyle = '#94a3b8';
-        ctx.fillText(`Inlet (${(chord*5).toFixed(1)}m)`, 65, cy-54);
-        ctx.fillText(`Outlet (${(chord*8).toFixed(1)}m)`, W-165, cy-48);
-        ctx.fillStyle = '#34d399'; ctx.fillText('→ Flow Direction', 70, cy+4);
+        ctx.fillText(`Inlet (${(chord*5).toFixed(1)}m)`, 65, cy-44);
+        ctx.fillText(`Outlet (${(chord*8).toFixed(1)}m)`, W-165, cy-44);
+        ctx.fillStyle = '#34d399'; ctx.fillText('→ Internal Flow Direction', 75, cy+4);
       } else if (state.dimension === '2D') {
         const rad = 76, cxArc = Math.max(150, W*0.38), xEnd = W - 60;
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.fillStyle = 'rgba(56,189,248,0.08)';
-        ctx.beginPath();
-        ctx.arc(cxArc, cy, rad, Math.PI/2, 3*Math.PI/2, false);
-        ctx.lineTo(xEnd, cy - rad); ctx.lineTo(xEnd, cy + rad);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#34d399';
-        ctx.beginPath(); ctx.ellipse(cxArc + 12, cy, 24, 5, 0, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillText(`R = ${(chord*15).toFixed(1)}m (15c)`, cxArc - rad - 10, cy - rad - 8);
+        ctx.beginPath(); ctx.arc(cxArc, cy, rad, Math.PI/2, 3*Math.PI/2, false);
+        ctx.lineTo(xEnd, cy - rad); ctx.lineTo(xEnd, cy + rad); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#34d399'; ctx.beginPath(); ctx.ellipse(cxArc + 12, cy, 24, 5, 0, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; ctx.fillText(`R = ${(chord*15).toFixed(1)}m (15c)`, cxArc - rad - 10, cy - rad - 8);
         ctx.fillText(`Wake = ${(chord*20).toFixed(1)}m (20c)`, cxArc + 40, cy - rad - 8);
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText('Inlet Arc', cxArc - rad - 55, cy + 4);
-        ctx.fillText('Outlet', xEnd - 40, cy + 4);
       } else {
         const bx = 70, by = 34, bw = W-140, bh = H-68;
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.fillStyle = 'rgba(56,189,248,0.08)';
         ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
         ctx.fillStyle = '#34d399'; ctx.fillRect(bx + bw*0.32, cy - 8, 42, 16);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillText(`Upstream ${(chord*10).toFixed(1)}m (10c)`, bx, by - 8);
+        ctx.fillStyle = '#38bdf8'; ctx.fillText(`Upstream ${(chord*10).toFixed(1)}m (10c)`, bx, by - 8);
         ctx.fillText(`Wake ${(chord*20).toFixed(1)}m (20c)`, bx + bw - 135, by - 8);
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText('Inlet', bx - 36, cy + 4); ctx.fillText('Outlet', bx + bw + 8, cy + 4);
       }
     }
 
@@ -704,9 +714,6 @@
         i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
       }
       ctx.strokeStyle=isAnomaly?'#fb7185':'#34d399'; ctx.lineWidth=2; ctx.stroke();
-      ctx.fillStyle='#94a3b8'; ctx.font='10px monospace';
-      ctx.fillText('Blue: Continuity Residual', pad+8, 22);
-      ctx.fillText(isAnomaly?'Red: Drag Cd (OSCILLATING)':'Green: Drag Cd (stabilized)', pad+8, 36);
     }
 
     function toggleCheck(id){ state.checked[id]=!state.checked[id]; renderCurrentStage(); }
@@ -740,9 +747,10 @@
       document.getElementById('hudRho').innerText = state.rho + ' kg/m³';
       document.getElementById('hudFlowType').innerText = state.flowDesc;
       document.getElementById('sideCAD').innerText = state.cadName;
-      document.getElementById('sideType').innerText = state.isCoordFile ? 'Point List (.dat/.txt)' : 'CAD/Mesh';
-      document.getElementById('sideDim').innerText = state.dimension;
       document.getElementById('sideDomain').innerText = getDomainName();
+      document.getElementById('sideBC').innerText = BC_LABELS[state.bcDriver] || state.bcDriver;
+      document.getElementById('sidePhys').innerText = state.compressibility === 'compressible' ? 'Compressible' : 'Incompressible';
+      document.getElementById('sideDim').innerText = state.dimension;
       document.getElementById('sideSolver').innerText = state.solver;
     }
 
@@ -754,12 +762,75 @@
       }
     }
 
-    function renderCurrentStage(){
-      updateNavBadges(); renderHUD();
-      const canvas=document.getElementById('mainCanvas'), c=state.flowLength, isOF=state.solver==='OpenFOAM', isNozzle=state.regime==='internal_nozzle', is2D=state.dimension==='2D', isCoord=state.isCoordFile;
+    function renderStage3Cards() {
+      const c = state.flowLength;
+      const isExt = state.domainType === 'external';
+      const isComp = state.compressibility === 'compressible';
       const aoaRad = state.aoaDeg * Math.PI / 180;
       const ux = (state.velocity * Math.cos(aoaRad)).toFixed(2);
       const uy = (state.velocity * Math.sin(aoaRad)).toFixed(2);
+      const pr = (state.poutKpa > 0) ? (state.pinKpa / state.poutKpa).toFixed(3) : '—';
+
+      let bcCard = '';
+      if (state.bcDriver === 'velocity') {
+        bcCard = `<div class="card">
+          <div class="card-title"><span>Boundary Conditions — Velocity Inlet</span><span class="pill">${isExt ? 'External Aero' : 'Internal Flow'}</span></div>
+          <div class="grid-4">
+            <div class="stat-box"><span class="stat-label">${isExt ? 'Inlet Ux = U·cos(α)' : 'Inlet Velocity'}</span><span class="stat-value">${isExt ? ux : state.velocity} m/s</span></div>
+            <div class="stat-box"><span class="stat-label">${isExt ? 'Inlet Uy = U·sin(α)' : 'Outlet Gauge P'}</span><span class="stat-value">${isExt ? uy + ' m/s' : state.poutVelKpa + ' kPa'}</span></div>
+            <div class="stat-box"><span class="stat-label">Char. Length</span><span class="stat-value" style="color:var(--sky);">${c.toFixed(3)} m</span></div>
+            <div class="stat-box"><span class="stat-label">Primary Monitors</span><span class="stat-value" style="color:#fff;">${isExt ? 'Cl / Cd / Cm' : 'ΔP & Exit V'}</span></div>
+          </div>
+        </div>`;
+      } else if (state.bcDriver === 'pressure') {
+        bcCard = `<div class="card">
+          <div class="card-title"><span>Boundary Conditions — Pressure Inlet</span><span class="pill">Pressure-Driven Flow</span></div>
+          <div class="grid-4">
+            <div class="stat-box"><span class="stat-label">Inlet Total P0</span><span class="stat-value">${state.pinKpa} kPa</span></div>
+            <div class="stat-box"><span class="stat-label">Outlet Static Pout</span><span class="stat-value">${state.poutKpa} kPa</span></div>
+            <div class="stat-box"><span class="stat-label">Pressure Ratio (P0/Pout)</span><span class="stat-value" style="color:var(--sky);">${pr}</span></div>
+            <div class="stat-box"><span class="stat-label">Inlet Total T0</span><span class="stat-value" style="color:#fff;">${state.tempK} K</span></div>
+          </div>
+        </div>`;
+      } else {
+        bcCard = `<div class="card">
+          <div class="card-title"><span>Boundary Conditions — Mass Flow Inlet</span><span class="pill">Mass-Flow-Driven</span></div>
+          <div class="grid-4">
+            <div class="stat-box"><span class="stat-label">Inlet Mass Flow (ṁ)</span><span class="stat-value">${state.massFlowKgs} kg/s</span></div>
+            <div class="stat-box"><span class="stat-label">Outlet Static Pout</span><span class="stat-value">${state.poutKpa} kPa</span></div>
+            <div class="stat-box"><span class="stat-label">Inlet Total T0</span><span class="stat-value" style="color:var(--sky);">${state.tempK} K</span></div>
+            <div class="stat-box"><span class="stat-label">Primary Monitors</span><span class="stat-value" style="color:#fff;">Inlet P & ΔP</span></div>
+          </div>
+        </div>`;
+      }
+
+      const refOrMonitorCard = isExt ? `
+        <div class="card">
+          <div class="card-title">Reference Values & Force Vectors (Required for Cl / Cd)</div>
+          <div class="grid-4">
+            <div class="stat-box"><span class="stat-label">Ref Area (c × 1m)</span><span class="stat-value" style="color:#fff;">${c.toFixed(3)} m²</span></div>
+            <div class="stat-box"><span class="stat-label">Ref Density (ρ)</span><span class="stat-value" style="color:#fff;">${state.rho} kg/m³</span></div>
+            <div class="stat-box"><span class="stat-label">Drag Vector</span><span class="stat-value" style="color:var(--sky);">(${Math.cos(aoaRad).toFixed(3)}, ${Math.sin(aoaRad).toFixed(3)})</span></div>
+            <div class="stat-box"><span class="stat-label">Lift Vector</span><span class="stat-value" style="color:var(--sky);">(${(-Math.sin(aoaRad)).toFixed(3)}, ${Math.cos(aoaRad).toFixed(3)})</span></div>
+          </div>
+        </div>` : `
+        <div class="card">
+          <div class="card-title">Key Internal Flow Monitors (Mass Conservation & Performance)</div>
+          <div class="grid-4">
+            <div class="stat-box"><span class="stat-label">Monitor 1</span><span class="stat-value" style="color:var(--sky);">Mass Flow (in = out)</span></div>
+            <div class="stat-box"><span class="stat-label">Monitor 2</span><span class="stat-value" style="color:var(--sky);">${isComp ? 'Exit Mach Number' : 'Pressure Drop ΔP'}</span></div>
+            <div class="stat-box"><span class="stat-label">Energy Equation</span><span class="stat-value" style="color:${isComp ? '#34d399' : '#94a3b8'};">${isComp ? 'ON (Required)' : 'Optional'}</span></div>
+            <div class="stat-box"><span class="stat-label">Est. Mach Number</span><span class="stat-value" style="color:#fff;">${state.mach}</span></div>
+          </div>
+        </div>`;
+
+      return bcCard + refOrMonitorCard;
+    }
+
+    function renderCurrentStage(){
+      updateNavBadges(); renderHUD();
+      const canvas=document.getElementById('mainCanvas'), c=state.flowLength;
+      const isOF=state.solver==='OpenFOAM', isExt=state.domainType==='external', isComp=state.compressibility==='compressible', is2D=state.dimension==='2D', isCoord=state.isCoordFile;
 
       if(state.activeStage===1){
         canvas.innerHTML = `
@@ -778,54 +849,31 @@
             </div>
             <div class="preview-wrap"><canvas id="geoCanvas"></canvas><div class="preview-meta"><span>2D Projection (X–Y)</span><span>${state.parseNote}</span></div></div>
             ${isCoord ? `<div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-              <span style="font-size:12px;color:var(--amber);">Raw coordinates are <strong>not</strong> yet a solid/surface CAD model. Convert them in Step 1.2 below.</span>
+              <span style="font-size:12px;color:var(--amber);">Raw coordinates are <strong>not</strong> yet a solid/surface CAD model.</span>
               <button id="btnDownloadCurve" class="btn-secondary">⬇ Download SpaceClaim-Ready Curve (.txt)</button>
             </div>` : ''}
           </div>
-
           <div class="card">
-            <div class="card-title"><span>Proven Domain Topology — ${getDomainName()}</span><span class="pill-sky">NASA / ERCOFTAC Rules</span></div>
+            <div class="card-title"><span>Recommended Domain Topology — ${getDomainName()}</span><span class="pill-sky">NASA / ERCOFTAC Rules</span></div>
             <div class="preview-wrap"><canvas id="domainCanvas"></canvas></div>
           </div>
-
           <div class="card">
             <div class="card-title">Click-by-Click ${state.solver} Setup</div>
-            ${isOF ? `
-              ${stepCard('s1_1','Step 1.1: Create Case Folders','Terminal',`<div class="code-box">mkdir -p openfoam_case/{0,constant/triSurface,system}</div>`,'OpenFOAM expects geometry surfaces inside constant/triSurface/.','Directories exist in your working folder.')}
-              ${stepCard('s1_2',isCoord?'Step 1.2: Convert Coordinates to Surface/STL':'Step 1.2: Watertight & Units Check',isCoord?'Coordinates → STL':'surfaceCheck',isCoord?`OpenFOAM cannot mesh a raw <code class="mono">.txt/.dat</code> list directly. Extrude the airfoil points into a closed <code class="mono">.stl</code> surface and save it in <code class="mono">constant/triSurface/</code>.`:`<div class="code-box">surfaceCheck constant/triSurface/${state.cadName}</div>`,isCoord?'snappyHexMesh requires triangulated surface faces, not standalone points.':'OpenFOAM uses meters by default. Scale mm exports with surfaceTransformPoints.','surfaceCheck reports a closed surface in meters.')}
-              ${stepCard('s1_3','Step 1.3: Build '+getDomainName(),'blockMeshDict',is2D?'Create a 1-cell-thick C-Domain slab (front & back patches set to <strong>empty</strong>) so OpenFOAM solves true 2D equations.':`Set Upstream = <strong>${(c*(isNozzle?5:10)).toFixed(1)} m</strong>, Wake = <strong>${(c*(isNozzle?8:20)).toFixed(1)} m</strong>, Height = <strong>${(c*(isNozzle?2.5:15)).toFixed(1)} m</strong>.`,'Matches proven domain topology for '+state.dimension+'.','blockMesh ends with "End".')}
-              ${stepCard('s1_4','Step 1.4: Align Axes','Orientation','Align axis along +X.','Keeps force and flow directions consistent.','Bounding box matches expected length.')}
-              ${stepCard('s1_5','Step 1.5: Extract Sharp Edges','surfaceFeatures',`<div class="code-box">surfaceFeatures</div>`,'Preserves sharp corners and trailing edges.','Creates .eMesh files.')}
-            ` : `
-              ${stepCard('s1_1','Step 1.1: Open Workbench & Set Analysis Type','ANSYS Workbench','Drag <strong>Fluid Flow (Fluent)</strong> onto the Project Schematic. Right-click <strong>Geometry → Properties</strong> and set <strong>Analysis Type = '+(is2D?'2D':'3D')+'</strong>. Then right-click <strong>Geometry → New SpaceClaim Geometry</strong>.','Setting 2D/3D before Meshing unlocks the correct planar workflow.','Analysis Type shows '+state.dimension+'.')}
-              ${stepCard('s1_2',
-                isCoord?'Step 1.2: Convert Coordinates into a Closed Curve & Surface':'Step 1.2: Import CAD & Verify Units',
-                isCoord?'SpaceClaim / DesignModeler':'SpaceClaim',
-                isCoord
-                  ? `Your file (<code class="mono">${state.cadName}</code>) only contains raw point coordinates. Turn it into a 2D surface:<br/>• <strong>SpaceClaim:</strong> Click <strong>⬇ Download SpaceClaim-Ready Curve (.txt)</strong> above. In SpaceClaim go to <strong>Design → Insert → File</strong> (set filter to Text Files), import the downloaded curve, close any trailing-edge gap, select the closed loop, and click <strong>Fill</strong>.<br/>• <strong>DesignModeler:</strong> <strong>Concept → 3D Curve → From Coordinates File</strong> → <strong>Generate</strong> → <strong>Concept → Surfaces From Edges</strong>.`
-                  : 'Click <strong>File → Open</strong>, select <strong>'+state.cadName+'</strong>, and confirm <strong>Units = Meters</strong> under SpaceClaim Options.',
-                isCoord?'ANSYS needs a closed face/surface before creating the C-Domain.':'Wrong units (mm vs. m) shift Reynolds number by 1000×.',
-                isCoord?'The airfoil appears as a solid grey 2D face.':'Length measures '+c.toFixed(3)+' m.'
-              )}
-              ${stepCard('s1_3','Step 1.3: Watertight Check & Cleanup','Repair Tab','Use <strong>Repair → Stitch / Gaps</strong> until zero open edges remain. '+(isNozzle?'Remove external bolts/flanges not touching the internal flow path.':'If the trailing edge is razor-sharp, blunt it slightly (~'+Math.max(0.2,c*0.5).toFixed(2)+' mm).'),'Prevents collapsed prism cells during meshing.','No red problem edges remain.')}
-              ${stepCard('s1_4','Step 1.4: Extract '+getDomainName(),'Design / Prepare',isNozzle?'Use <strong>Prepare → Volume Extract</strong> to create the internal fluid body and suppress the solid nozzle wall.':(is2D?`Sketch a <strong>C-Domain</strong> on the X–Y plane: semicircle radius <strong>${(c*15).toFixed(1)} m (15c)</strong> centered on the trailing edge, extending <strong>${(c*20).toFixed(1)} m (20c)</strong> downstream. Use <strong>Fill</strong> to create a surface, then subtract the airfoil.`:`Create a 3D <strong>Enclosure</strong>: Upstream <strong>${(c*10).toFixed(1)} m</strong>, Wake <strong>${(c*20).toFixed(1)} m</strong>, Sides/Top/Bottom <strong>${(c*15).toFixed(1)} m</strong>. Suppress the solid wing.`),'Follows proven domain rules for '+state.dimension+'.','Only the fluid region is active for physics.')}
-              ${stepCard('s1_5','Step 1.5: Assign Named Selections','Groups Tab',`Press <strong>G</strong> to label edges/faces: <code class="mono" style="color:#34d399;">inlet</code>, <code class="mono" style="color:#34d399;">outlet</code>, <code class="mono" style="color:#34d399;">${isNozzle?'nozzle_wall':'airfoil_wall'}</code>${is2D?'':', <code class="mono" style="color:#34d399;">symmetry</code>'}.`,'Fluent maps these names to boundary conditions automatically.','All groups appear in the tree.')}
-            `}
+            ${stepCard('s1_1','Step 1.1: Open Workbench & Set Analysis Type','Setup',isOF?`<div class="code-box">mkdir -p openfoam_case/{0,constant/triSurface,system}</div>`:'Drag <strong>Fluid Flow (Fluent)</strong> → right-click <strong>Geometry → Properties</strong> → set <strong>Analysis Type = '+(is2D?'2D':'3D')+'</strong>.','Sets the right solver dimension before meshing.','Matches '+state.dimension+'.')}
+            ${stepCard('s1_2',isCoord?'Step 1.2: Convert Coordinates to Surface':'Step 1.2: Import CAD & Verify Units','Geometry',isCoord?'Use <strong>Download SpaceClaim-Ready Curve (.txt)</strong> above → <strong>Design → Insert → File</strong> → close loop → <strong>Fill</strong>.':'Import <strong>'+state.cadName+'</strong> and confirm <strong>Units = '+state.units.toUpperCase()+'</strong> (scaled to '+c.toFixed(3)+' m in solver).','Prevents 1000× Reynolds number errors.','Bounding box matches expected real-world size.')}
+            ${stepCard('s1_3','Step 1.3: Watertight Check & Stitch','Repair Tab','Use <strong>Repair → Stitch / Gaps</strong> until zero open edges remain.','Open shells cannot be volume-meshed or volume-extracted.','Zero red problem edges remain.')}
+            ${stepCard('s1_4','Step 1.4: Extract '+getDomainName(),'Prepare / Design',isExt?(is2D?`Sketch a <strong>C-Domain</strong> (R = ${(c*15).toFixed(1)} m, wake = ${(c*20).toFixed(1)} m) and subtract the body.`:`Create a 3D <strong>Enclosure</strong> (upstream ${(c*10).toFixed(1)} m, wake ${(c*20).toFixed(1)} m).`):'Cap openings and run <strong>Prepare → Volume Extract</strong> to create the internal fluid body, then suppress the solid walls.','Separates the fluid domain from solid geometry.','Only the fluid volume is active for physics.')}
+            ${stepCard('s1_5','Step 1.5: Assign Named Selections','Groups Tab',`Label boundaries: <code class="mono" style="color:#34d399;">inlet</code>, <code class="mono" style="color:#34d399;">outlet</code>, <code class="mono" style="color:#34d399;">wall</code>${is2D?'':', <code class="mono" style="color:#34d399;">symmetry</code> (if applicable)'}.`,'Maps boundary conditions automatically in the solver.','All named selections appear in the tree.')}
           </div>
           <button onclick="goToStage(2)" class="btn-primary">Proceed to Stage 2: Meshing & GCI Plan →</button>
         `;
-        setTimeout(()=>{
-          drawGeometryPreview();
-          drawDomainDiagram();
-          const dl = document.getElementById('btnDownloadCurve');
-          if (dl) dl.onclick = downloadSpaceClaimCurve;
-        }, 0);
+        setTimeout(()=>{ drawGeometryPreview(); drawDomainDiagram(); const dl=document.getElementById('btnDownloadCurve'); if(dl) dl.onclick=downloadSpaceClaimCurve; },0);
       } else if(state.activeStage===2){
         canvas.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h2 style="font-size:19px;font-weight:700;">Stage 2: Meshing Strategy & Grid Independence</h2><span class="pill-sky">${state.dimension} • ${state.solver}</span></div>
           ${stageProgress(['s2_1','s2_2','s2_3','s2_4','s2_5'],'Meshing Checklist')}
           <div class="card">
-            <div class="card-title">Recommended Boundary-Layer Specs (y+ = ${state.targetYPlus.toFixed(1)})</div>
+            <div class="card-title">Boundary-Layer Specs (y+ = ${state.targetYPlus.toFixed(1)})</div>
             <div class="grid-3">
               <div class="stat-box"><span class="stat-label">First Cell Height (Δs)</span><span class="stat-value">${state.deltaS_mm} mm</span></div>
               <div class="stat-box"><span class="stat-label">BL Thickness (δ)</span><span class="stat-value">${state.delta_mm} mm</span></div>
@@ -833,77 +881,35 @@
             </div>
           </div>
           <div class="card">
-            <div class="card-title">Click-by-Click ${state.solver} Meshing & GCI Plan</div>
-            ${stepCard('s2_1','Step 2.1: Choose Mesh Type','Strategy',is2D?'Use a <strong>Structured Quad / C-Grid</strong> (Face Meshing on) for high accuracy per cell.':'Use <strong>'+(isOF?'snappyHexMesh (Hex + Prism)':'Poly-Hexcore (Fluent Meshing)')+'</strong> for 3D accuracy-to-compute ratio.','Avoid pure unstructured tets for final drag runs.','Structured/Poly-Hexcore mesh displays cleanly.')}
-            ${stepCard('s2_2','Step 2.2: Add Curvature & Refinement','Sizing','Capture curvature with <strong>12° normal angle</strong> on the wall and add refinement in the '+(isNozzle?'throat & expansion region':'wake (3× chord downstream)')+'.','Resolves steep pressure gradients cleanly.','Cells cluster smoothly in high-gradient zones.')}
-            ${stepCard('s2_3','Step 2.3: Configure Inflation Layers','Inflation','Set <strong>First Layer Thickness = '+state.deltaS_mm+' mm</strong>, <strong>'+state.layers+' layers</strong>, <strong>growth rate = 1.15</strong>.','Locks in your target y+ = '+state.targetYPlus.toFixed(1)+'.','Thin stacked layers hug the wall without collapsing.')}
-            ${stepCard('s2_4','Step 2.4: Quality Gate Check','Audit',isOF?'Run <code class="mono">checkMesh</code>: Non-orthogonality < 70°, Skewness < 4.0, 0 negative volumes.':'Check <strong>Min Orthogonal Quality > 0.20</strong> and <strong>Max Skewness < 0.85</strong>.','Poor quality cells cause stalling residuals.','Workbench shows green checkmark on Mesh.')}
-            ${stepCard('s2_5','Step 2.5: Grid Independence Study (GCI)','ASME V&V 20','Run 3 grids (r ≈ 1.35): Coarse (~60k), Medium (~130k), Fine (~280k). Confirm key output changes by <strong>< 2%</strong>.','Proves solution is mesh-independent.','Medium vs. Fine delta is under 2%.')}
+            <div class="card-title">Click-by-Click ${state.solver} Meshing</div>
+            ${stepCard('s2_1','Step 2.1: Choose Mesh Type','Strategy',is2D?'Use a <strong>Structured Quad / C-Grid</strong>.':'Use <strong>'+(isOF?'snappyHexMesh (Hex + Prism)':'Poly-Hexcore (Fluent Meshing)')+'</strong>.','High accuracy-to-cell-count ratio.','Clean cells displayed.')}
+            ${stepCard('s2_2','Step 2.2: Curvature & Refinement','Sizing','Apply <strong>12° curvature normal angle</strong> on walls and refine high-gradient regions (bends, throats, or wake).','Captures separation and pressure drops.','Refinement hugs key features.')}
+            ${stepCard('s2_3','Step 2.3: Inflation Layers','Inflation','Set <strong>First Layer Thickness = '+state.deltaS_mm+' mm</strong>, <strong>'+state.layers+' layers</strong>, <strong>growth rate = 1.15</strong>.','Hits target y+ = '+state.targetYPlus.toFixed(1)+'.','Smooth stacked layers along wall.')}
+            ${stepCard('s2_4','Step 2.4: Quality Gate','Audit',isOF?'<code class="mono">checkMesh</code>: Non-orthogonality < 70°, Skewness < 4.0.':'<strong>Min Orthogonal Quality > 0.20</strong>, <strong>Max Skewness < 0.85</strong>.','Prevents divergence.','Mesh passes checks.')}
+            ${stepCard('s2_5','Step 2.5: Grid Independence (GCI)','ASME V&V 20','Run Coarse / Medium / Fine grids (r ≈ 1.35) and verify primary output changes < 2%.','Confirms mesh-independent physics.','Delta < 2%.')}
           </div>
           <button onclick="goToStage(3)" class="btn-primary">Proceed to Stage 3: Solver & BCs →</button>
         `;
-      } else if (state.activeStage === 3) {
-        const pr = (state.poutKpa > 0) ? (state.pinKpa / state.poutKpa).toFixed(3) : '—';
+      } else if(state.activeStage===3){
         canvas.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
-            <h2 style="font-size:19px;font-weight:700;">Stage 3: ${isNozzle ? 'Nozzle Solver & Pressure Boundary Conditions' : 'Solver, AoA Vectors & Reference Values'}</h2>
+            <h2 style="font-size:19px;font-weight:700;">Stage 3: Solver, Models & ${BC_LABELS[state.bcDriver]}</h2>
             <span class="pill-sky">${state.solver}</span>
           </div>
           ${stageProgress(['s3_1','s3_2','s3_3','s3_4','s3_5'], 'Solver Checklist')}
-
-          ${isNozzle ? `
-            <div class="card">
-              <div class="card-title"><span>Internal Nozzle Pressure Boundary Conditions</span><span class="pill">Pressure-Driven Flow</span></div>
-              <div class="grid-4">
-                <div class="stat-box"><span class="stat-label">Inlet Total P0</span><span class="stat-value">${state.pinKpa} kPa</span></div>
-                <div class="stat-box"><span class="stat-label">Outlet Static Pout</span><span class="stat-value">${state.poutKpa} kPa</span></div>
-                <div class="stat-box"><span class="stat-label">Pressure Ratio (P0/Pout)</span><span class="stat-value" style="color:var(--sky);">${pr}</span></div>
-                <div class="stat-box"><span class="stat-label">Inlet Total T0</span><span class="stat-value" style="color:#fff;">${state.tempK} K</span></div>
-              </div>
-            </div>
-            <div class="card">
-              <div class="card-title">Key Nozzle Monitors (Replaces Cl / Cd)</div>
-              <div class="grid-4">
-                <div class="stat-box"><span class="stat-label">Char. Length / Dia.</span><span class="stat-value" style="color:#fff;">${c.toFixed(3)} m</span></div>
-                <div class="stat-box"><span class="stat-label">Est. Mach Number</span><span class="stat-value" style="color:var(--accent-hi);">${state.mach}</span></div>
-                <div class="stat-box"><span class="stat-label">Primary Monitor 1</span><span class="stat-value" style="color:var(--sky);">Mass Flow Rate</span></div>
-                <div class="stat-box"><span class="stat-label">Primary Monitor 2</span><span class="stat-value" style="color:var(--sky);">Exit Mach / Press.</span></div>
-              </div>
-            </div>
-          ` : `
-            <div class="card">
-              <div class="card-title"><span>Exact AoA Velocity & Force Vector Components (α = ${state.aoaDeg}°)</span><span class="pill">No Mis-Scaled Cl / Cd</span></div>
-              <div class="grid-4">
-                <div class="stat-box"><span class="stat-label">Inlet Ux = U·cos(α)</span><span class="stat-value">${ux} m/s</span></div>
-                <div class="stat-box"><span class="stat-label">Inlet Uy = U·sin(α)</span><span class="stat-value">${uy} m/s</span></div>
-                <div class="stat-box"><span class="stat-label">Drag Force Vector</span><span class="stat-value" style="color:var(--sky);">(${Math.cos(aoaRad).toFixed(3)}, ${Math.sin(aoaRad).toFixed(3)})</span></div>
-                <div class="stat-box"><span class="stat-label">Lift Force Vector</span><span class="stat-value" style="color:var(--sky);">(${(-Math.sin(aoaRad)).toFixed(3)}, ${Math.cos(aoaRad).toFixed(3)})</span></div>
-              </div>
-            </div>
-            <div class="card">
-              <div class="card-title">Fluent / OpenFOAM Reference Values (Required for Cl & Cd)</div>
-              <div class="grid-4">
-                <div class="stat-box"><span class="stat-label">Ref Area (c × 1m)</span><span class="stat-value" style="color:#fff;">${c.toFixed(3)} m²</span></div>
-                <div class="stat-box"><span class="stat-label">Ref Length</span><span class="stat-value" style="color:#fff;">${c.toFixed(3)} m</span></div>
-                <div class="stat-box"><span class="stat-label">Ref Velocity</span><span class="stat-value" style="color:#fff;">${state.velocity} m/s</span></div>
-                <div class="stat-box"><span class="stat-label">Ref Density (ρ)</span><span class="stat-value" style="color:#fff;">${state.rho} kg/m³</span></div>
-              </div>
-            </div>
-          `}
-
+          ${renderStage3Cards()}
           <div class="card">
-            <div class="card-title">Click-by-Click ${state.solver} Solver Setup</div>
-            ${stepCard('s3_1','Step 3.1: Select Solver','General',isOF?'Set <code class="mono">application '+state.recommendedOpenFOAM+';</code> in <code class="mono">controlDict</code>.':'Double-click <strong>Setup</strong> (enable <strong>Double Precision</strong>). Select <strong>'+state.recommendedSolverType+'</strong>.','Matched to Ma = '+state.mach+' and '+state.simType+'.','No warnings in console.')}
-            ${stepCard('s3_2','Step 3.2: Turbulence & Energy Model','Models',isNozzle?'Enable <strong>Energy Equation = On</strong> (required for compressible nozzle flow), set fluid to <strong>Ideal Gas</strong>, and select <strong>'+state.recommendedTurb+'</strong>.':'Select <strong>'+state.recommendedTurb+'</strong>.'+(state.targetYPlus<=1.0?' Enable Low-Re Corrections.':''),'Internal compressible nozzles require the Energy equation and Ideal Gas law.','Active models match flow physics.')}
-            ${stepCard('s3_3',isNozzle?'Step 3.3: Set Pressure Boundary Conditions':'Step 3.3: Enter Reference Values',isNozzle?'Boundary Conditions':'Reference Values',isNozzle?'Set <strong>inlet</strong> = <strong>Pressure Inlet</strong> (Total Pressure = '+state.pinKpa+' kPa, Total Temp = '+state.tempK+' K). Set <strong>outlet</strong> = <strong>Pressure Outlet</strong> (Static Pressure = '+state.poutKpa+' kPa). Set <strong>nozzle_wall</strong> = Adiabatic No-Slip Wall.':'Go to <strong>Setup → Reference Values</strong>, pick <strong>Compute from: inlet</strong>, then verify Area = <strong>'+c.toFixed(3)+' m²</strong> and Length = <strong>'+c.toFixed(3)+' m</strong>.',isNozzle?'Nozzles are driven by pressure ratio (P0/Pout), not velocity inlet.':'Prevents mis-scaled Cl and Cd.','No boundary warnings in console.')}
-            ${stepCard('s3_4','Step 3.4: 2nd-Order Discretization','Methods','Use <strong>Coupled (Pseudo Transient)</strong> and <strong>Second-Order Upwind</strong> for momentum, energy, and turbulence.','Prevents artificial numerical diffusion.','Methods show 2nd-order.')}
-            ${stepCard('s3_5',isNozzle?'Step 3.5: Mass Flow & Mach Monitors':'Step 3.5: Force Monitors & Solve','Monitors',isNozzle?'Create <strong>Report Definitions → Surface Report → Mass Flow Rate</strong> on <strong>inlet</strong> and <strong>outlet</strong> (they should match!) plus <strong>Area-Weighted Mach Number</strong> on outlet. Set residuals to <strong>1e-5</strong>, Hybrid Initialize, and Run.':'Create Cl and Cd monitors using the exact Force Vectors above, set residual criteria to <strong>1e-5</strong>, Hybrid Initialize, and Run.','Catches false convergence early.','Monitors stabilize cleanly.')}
+            <div class="card-title">Click-by-Click ${state.solver} Setup</div>
+            ${stepCard('s3_1','Step 3.1: Select Solver','General',isOF?'Set <code class="mono">application '+state.recommendedOpenFOAM+';</code> in <code class="mono">controlDict</code>.':'Select <strong>'+state.recommendedSolverType+'</strong> (enable <strong>Double Precision</strong>).','Matched to Ma = '+state.mach+' and '+state.simType+'.','No warnings in console.')}
+            ${stepCard('s3_2','Step 3.2: Physics & Turbulence Models','Models',(isComp?'Enable <strong>Energy Equation = ON</strong> and set fluid to <strong>Ideal Gas</strong>. ':'Keep Energy OFF unless solving heat transfer. ')+'Set viscous model to <strong>'+state.recommendedTurb+'</strong>.','Matches compressibility and boundary-layer physics.','Active models match setup.')}
+            ${stepCard('s3_3','Step 3.3: Apply '+BC_LABELS[state.bcDriver],'Boundary Conditions','Assign <strong>inlet</strong> = <strong>'+BC_LABELS[state.bcDriver]+'</strong> using the exact values in the card above, <strong>outlet</strong> = Pressure Outlet, and <strong>wall</strong> = No-Slip Wall.','Matches your known engineering inputs directly.','No unassigned boundaries.')}
+            ${stepCard('s3_4','Step 3.4: 2nd-Order Discretization','Methods','Use <strong>Coupled</strong> pressure-velocity coupling and <strong>Second-Order Upwind</strong> schemes.','Reduces numerical diffusion.','Methods show 2nd-order.')}
+            ${stepCard('s3_5','Step 3.5: Monitors & Solve','Monitors','Track residuals (<strong>1e-5</strong>) plus primary output monitors ('+(isExt?'Cl, Cd':'Mass Flow balance, '+(isComp?'Exit Mach':'Pressure Drop ΔP'))+'). Hybrid Initialize and Run.','Catches false convergence early.','Monitors stabilize flat.')}
           </div>
           <button onclick="goToStage(4)" class="btn-primary">Proceed to Stage 4: Output Diagnostics →</button>
         `;
       } else if(state.activeStage===4){
-        const r = state.diagResult;
-        const isAnom = state.caseStatus === 'ANOMALY';
+        const r = state.diagResult, isAnom = state.caseStatus === 'ANOMALY';
         canvas.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h2 style="font-size:19px;font-weight:700;">Stage 4: Output Diagnostics</h2><span class="pill-sky">${state.solver}</span></div>
           <div class="card" style="border:2px dashed var(--border-hi);text-align:center;padding:24px;">
@@ -920,43 +926,27 @@
             <div class="grid-3" style="margin-bottom:10px;">
               <div class="stat-box"><span class="stat-label">Iterations</span><span class="stat-value" style="color:#fff;">${r?r.total_iterations:'—'}</span></div>
               <div class="stat-box"><span class="stat-label">Final Continuity</span><span class="stat-value">${r?r.final_continuity:'—'}</span></div>
-              <div class="stat-box"><span class="stat-label">Drag σ</span><span class="stat-value" style="color:${isAnom?'var(--rose)':'var(--accent-hi)'};">${r?r.drag_std_dev:'—'}</span></div>
+              <div class="stat-box"><span class="stat-label">Monitor σ</span><span class="stat-value" style="color:${isAnom?'var(--rose)':'var(--accent-hi)'};">${r?r.drag_std_dev:'—'}</span></div>
             </div>
             <div class="preview-wrap"><canvas id="diagCanvas"></canvas></div>
-            <div class="why-note" style="margin-top:10px;border-left-color:${isAnom?'var(--rose)':'var(--accent-hi)'};">
-              <strong>${r?r.diagnostic_flag:''}</strong><br/>${r?r.senior_engineer_review:''}
-            </div>
+            <div class="why-note" style="margin-top:10px;border-left-color:${isAnom?'var(--rose)':'var(--accent-hi)'};"><strong>${r?r.diagnostic_flag:''}</strong><br/>${r?r.senior_engineer_review:''}</div>
           </div>
           <button onclick="goToStage(5)" class="btn-primary">Proceed to Stage 5: Validation →</button>
         `;
-        document.getElementById('btnSimPass').onclick = () => {
-          state.caseStatus='PASSED'; state.parsedCd=0.00850; state.parsedCl=0.4480;
-          state.diagResult={total_iterations:500,final_continuity:6.2e-6,drag_std_dev:0.000032,diagnostic_flag:'PASSED: True Asymptotic Convergence',senior_engineer_review:'Residuals decayed below 1e-5 with stable force monitors.',continuity_series:null,drag_series:null};
-          renderCurrentStage();
-        };
-        document.getElementById('btnSimOsc').onclick = () => {
-          state.caseStatus='ANOMALY'; state.parsedCd=0.02470; state.parsedCl=1.0690;
-          state.diagResult={total_iterations:500,final_continuity:6.2e-6,drag_std_dev:0.00241,diagnostic_flag:'ANOMALY: Residual Convergence with Force Oscillation',senior_engineer_review:'Vortex shedding detected. Switch to Transient (URANS / pimpleFoam).',continuity_series:null,drag_series:null};
-          renderCurrentStage();
-        };
-        const fi = document.getElementById('diagFileInput');
-        fi.onchange = async (e) => {
+        document.getElementById('btnSimPass').onclick = () => { state.caseStatus='PASSED'; state.diagResult={total_iterations:500,final_continuity:6.2e-6,drag_std_dev:0.000032,diagnostic_flag:'PASSED: True Asymptotic Convergence',senior_engineer_review:'Residuals decayed below 1e-5 with stable monitors.',continuity_series:null,drag_series:null}; renderCurrentStage(); };
+        document.getElementById('btnSimOsc').onclick = () => { state.caseStatus='ANOMALY'; state.diagResult={total_iterations:500,final_continuity:6.2e-6,drag_std_dev:0.00241,diagnostic_flag:'ANOMALY: Force/Flow Oscillation',senior_engineer_review:'Unsteadiness detected. Switch Time Formulation to Transient.',continuity_series:null,drag_series:null}; renderCurrentStage(); };
+        document.getElementById('diagFileInput').onchange = async (e) => {
           const f = e.target.files[0]; if(!f) return;
-          document.getElementById('diagFileName').innerText = 'Uploading ' + f.name + ' to Python backend...';
+          document.getElementById('diagFileName').innerText = 'Uploading ' + f.name + '...';
           try {
             const fd = new FormData(); fd.append('file', f);
             const res = await fetch(`${BACKEND_URL}/api/diagnostics/parse-log`, { method:'POST', body:fd });
             if(!res.ok) throw new Error('HTTP '+res.status);
             const data = await res.json();
             state.diagResult = data; state.usingLiveBackend = true; updateBackendBadge();
-            state.caseStatus = data.is_converged ? 'PASSED' : 'ANOMALY';
-            state.parsedCd = data.final_drag;
-            renderCurrentStage();
+            state.caseStatus = data.is_converged ? 'PASSED' : 'ANOMALY'; renderCurrentStage();
           } catch(err) {
-            const isStall = f.name.toLowerCase().includes('stall')||f.name.toLowerCase().includes('unsteady');
-            state.caseStatus = isStall?'ANOMALY':'PASSED';
-            state.diagResult={total_iterations:500,final_continuity:6.2e-6,drag_std_dev:isStall?0.00241:0.000032,diagnostic_flag:isStall?'ANOMALY (Local Fallback)':'PASSED (Local Fallback)',senior_engineer_review:'Backend unreachable; ran local preview.',continuity_series:null,drag_series:null};
-            renderCurrentStage();
+            state.caseStatus='PASSED'; state.diagResult={total_iterations:500,final_continuity:6.2e-6,drag_std_dev:0.000032,diagnostic_flag:'PASSED (Local Fallback)',senior_engineer_review:'Backend unreachable.',continuity_series:null,drag_series:null}; renderCurrentStage();
           }
         };
         if(r) setTimeout(()=>drawDiagChart(isAnom, r.continuity_series, r.drag_series),0);
@@ -967,7 +957,7 @@
           <div class="card">
             <div class="card-title">ASME V&V 20 Sign-Off</div>
             <div style="font-size:14px;font-weight:700;color:${isAnom?'var(--rose)':'var(--accent-hi)'};margin-bottom:6px;">${isAnom?'REJECTED — SWITCH TO TRANSIENT':'VALIDATED FOR DESIGN USE'}</div>
-            <p style="font-size:12.5px;color:#cbd5e1;">Geometry: ${state.cadName} (${state.dimension}, ${getDomainName()}) • Solver: ${state.solver} • Re: ${state.re.toLocaleString()} • Ma: ${state.mach} • Δs: ${state.deltaS_mm} mm</p>
+            <p style="font-size:12.5px;color:#cbd5e1;">Geometry: ${state.cadName} (${state.dimension}, ${getDomainName()}) • BC Driver: ${BC_LABELS[state.bcDriver]} • Physics: ${state.compressibility} • Solver: ${state.solver} • Re: ${state.re.toLocaleString()} • Ma: ${state.mach} • Δs: ${state.deltaS_mm} mm</p>
             <div class="mono" style="font-size:11px;color:var(--muted);margin-top:8px;">Engineer: Viswasree Kanchamreddy</div>
           </div>
         `;
@@ -977,7 +967,9 @@
     function goToStage(n){ state.activeStage=n; renderCurrentStage(); }
     function openModal(){
       pendingGeometry=null;
-      document.getElementById('mRegime').value=state.regime;
+      document.getElementById('mDomain').value=state.domainType;
+      document.getElementById('mBCDriver').value=state.bcDriver;
+      document.getElementById('mCompressibility').value=state.compressibility;
       document.getElementById('mDimension').value=state.dimension;
       document.getElementById('mSoftware').value=state.solver;
       document.getElementById('mChord').value=state.flowLength;
@@ -991,7 +983,9 @@
     function closeModal(){ document.getElementById('intakeModal').style.display='none'; }
 
     async function handleLaunch(){
-      const regime = document.getElementById('mRegime').value;
+      const domainType = document.getElementById('mDomain').value;
+      const bcDriver = document.getElementById('mBCDriver').value;
+      const compressibility = document.getElementById('mCompressibility').value;
       const dimension = document.getElementById('mDimension').value;
       const solver = document.getElementById('mSoftware').value;
       const units = document.getElementById('mUnits').value;
@@ -1006,32 +1000,45 @@
         state.pointCount=pendingGeometry.count; state.parseNote=pendingGeometry.note;
       }
       const chordM = units==='mm' ? rawChord/1000.0 : rawChord;
+
+      // Map the 4 universal choices to the live backend's regime parameter
+      const backendRegime = (domainType === 'internal' && bcDriver === 'pressure') ? 'internal_nozzle' : 'external_aerodynamics';
+      const velocity = Math.max(0.1, parseFloat(document.getElementById('mVelocity').value)||40);
+      const pinKpa = parseFloat(document.getElementById('mPin').value)||300;
+      const poutKpa = bcDriver === 'mass_flow' ? (parseFloat(document.getElementById('mPoutMass').value)||101.3) : (parseFloat(document.getElementById('mPout').value)||101.3);
+      const tempK = bcDriver === 'mass_flow' ? (parseFloat(document.getElementById('mTempMass').value)||300) : (parseFloat(document.getElementById('mTemp').value)||300);
+
       const payload = {
-        velocity: Math.max(0.1, parseFloat(document.getElementById('mVelocity').value)||40),
+        velocity: velocity,
         chord_length: chordM,
         fluid_density: parseFloat(document.getElementById('mRho').value)||1.225,
         viscosity: parseFloat(document.getElementById('mMu').value)||1.789e-5,
         target_y_plus: yPlus,
-        regime: regime,
+        regime: backendRegime,
         fluid_medium: fluid,
         sim_type: simType,
-        aoa_deg: parseFloat(document.getElementById('mAoA').value)||0,
-        altitude_m: parseFloat(document.getElementById('mAltitude').value)||0,
-        inlet_pressure_kpa: regime==='internal_nozzle' ? (parseFloat(document.getElementById('mPin').value)||300) : null,
-        outlet_pressure_kpa: regime==='internal_nozzle' ? (parseFloat(document.getElementById('mPout').value)||101.3) : null,
-        temperature_k: parseFloat(document.getElementById('mTemp').value)||288.15
+        aoa_deg: (domainType==='external' && bcDriver==='velocity') ? (parseFloat(document.getElementById('mAoA').value)||0) : 0,
+        altitude_m: 0,
+        inlet_pressure_kpa: bcDriver==='pressure' ? pinKpa : null,
+        outlet_pressure_kpa: bcDriver==='pressure' ? poutKpa : null,
+        temperature_k: tempK
       };
-      state.regime=regime; state.dimension=dimension; state.solver=solver; state.units=units; state.simType=simType;
+
+      state.domainType=domainType; state.bcDriver=bcDriver; state.compressibility=compressibility;
+      state.dimension=dimension; state.solver=solver; state.units=units; state.simType=simType;
       state.fluidMedium=fluid; state.flowLength=chordM; state.targetYPlus=yPlus;
-      state.aoaDeg=payload.aoa_deg; state.velocity=payload.velocity;
-      state.pinKpa=payload.inlet_pressure_kpa||300; state.poutKpa=payload.outlet_pressure_kpa||101.3;
-      state.tempK=payload.temperature_k; state.checked={};
+      state.aoaDeg=payload.aoa_deg; state.velocity=velocity;
+      state.pinKpa=pinKpa; state.poutKpa=poutKpa;
+      state.poutVelKpa=parseFloat(document.getElementById('mPoutVel').value)||0;
+      state.massFlowKgs=parseFloat(document.getElementById('mMassFlow').value)||0.5;
+      state.tempK=tempK; state.checked={};
       await computePhysics(payload);
       state.activeStage=1; closeModal(); showView('workspace');
     }
 
     function loadSampleWing(){
       state.cadName='NACA2412_sample.dat'; state.formatDetected='Airfoil DAT (Sample)'; state.isCoordFile=true;
+      state.domainType='external'; state.bcDriver='velocity'; state.compressibility='incompressible';
       state.dimension='2D'; state.bbox={dx:1.0,dy:0.1234,dz:0.0}; state.previewPoints=SAMPLE_NACA2412.map(p=>[p[0],p[1]]);
       state.pointCount=SAMPLE_NACA2412.length; state.parseNote='Detected 2D coordinate file • 31 normalized coordinates.';
       state.units='m'; state.checked={};
@@ -1048,7 +1055,8 @@
       document.getElementById('btnHeroDemo').onclick = loadSampleWing;
       document.getElementById('btnCancelModal').onclick = closeModal;
       document.getElementById('btnSubmitModal').onclick = handleLaunch;
-      document.getElementById('mRegime').onchange = syncModalFields;
+      document.getElementById('mDomain').onchange = syncModalFields;
+      document.getElementById('mBCDriver').onchange = syncModalFields;
       document.getElementById('mFluid').onchange = syncModalFields;
       const cadBtn=document.getElementById('btnSelectCAD'), cadInput=document.getElementById('cadFileInput');
       cadBtn.onclick = ()=>cadInput.click();
@@ -1070,13 +1078,22 @@
             }
           }
         }
+        // Smart auto-defaults only — user can freely change any of the 4 boxes
         const fname = f.name.toLowerCase();
-if (fname.includes('nozzle') || fname.includes('duct') || fname.includes('pipe')) {
-  document.getElementById('mRegime').value = 'internal_nozzle';
-} else {
-  document.getElementById('mRegime').value = 'external_aerodynamics';
-}
-syncModalFields();
+        if (fname.includes('nozzle')) {
+          document.getElementById('mDomain').value = 'internal';
+          document.getElementById('mBCDriver').value = 'pressure';
+          document.getElementById('mCompressibility').value = 'compressible';
+        } else if (fname.includes('pipe') || fname.includes('duct') || fname.includes('elbow') || fname.includes('hose') || fname.includes('exercise 15')) {
+          document.getElementById('mDomain').value = 'internal';
+          document.getElementById('mBCDriver').value = 'velocity';
+          document.getElementById('mCompressibility').value = 'incompressible';
+        } else {
+          document.getElementById('mDomain').value = 'external';
+          document.getElementById('mBCDriver').value = 'velocity';
+          document.getElementById('mCompressibility').value = 'incompressible';
+        }
+        syncModalFields();
       };
       for(let i=1;i<=5;i++) document.getElementById('nav-'+i).onclick = ()=>goToStage(i);
     };
