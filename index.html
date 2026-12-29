@@ -1693,6 +1693,46 @@ writeInterval   50;`;
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h2 style="font-size:19px;font-weight:700;">Stage 5: Decision Record</h2><button onclick="window.print()" class="btn-primary">Export PDF</button></div>
           <div class="card">
             <div class="card-title">ASME V&V 20 Sign-Off</div>
+            <div class="card">
+            <div class="card-title"><span>Benchmark Comparison & Report Draft</span><span class="pill-sky">Academic & Industry</span></div>
+            <div class="grid-3">
+              <div>
+                <label style="font-size:11px;color:var(--muted);">Report Mode</label>
+                <select id="valMode" class="input-field">
+                  <option value="academic">Academic Paper / Thesis</option>
+                  <option value="industry">Industry Test / Revision</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11px;color:var(--muted);">Reference Source (Author/Year or Rev)</label>
+                <input type="text" id="valSource" placeholder="e.g. NASA / Author (2024)" class="input-field" />
+              </div>
+              <div>
+                <label style="font-size:11px;color:var(--muted);">Tolerance Limit (%)</label>
+                <input type="number" id="valTol" value="5" step="0.5" class="input-field" />
+              </div>
+            </div>
+            <div class="grid-4">
+              <div>
+                <label style="font-size:11px;color:var(--muted);">Metric Name</label>
+                <input type="text" id="valMetric" value="Cd" placeholder="Cl, Cd, ΔP" class="input-field" />
+              </div>
+              <div>
+                <label style="font-size:11px;color:var(--muted);">Unit (optional)</label>
+                <input type="text" id="valUnit" placeholder="Pa, m/s" class="input-field" />
+              </div>
+              <div>
+                <label style="font-size:11px;color:var(--muted);">Reference Value</label>
+                <input type="number" id="valRef" step="any" placeholder="e.g. 0.012" class="input-field" />
+              </div>
+              <div>
+                <label style="font-size:11px;color:var(--muted);">Simulated Value</label>
+                <input type="number" id="valSim" step="any" placeholder="e.g. 0.0124" class="input-field" />
+              </div>
+            </div>
+            <button onclick="runStage5Comparison()" class="btn-primary">Compare & Draft Report</button>
+            <div id="valOutput"></div>
+          </div>
             <div style="font-size:14px;font-weight:700;color:${isAnom?'var(--rose)':'var(--ok-hi)'};margin-bottom:6px;">${isAnom?'REJECTED — SWITCH TO TRANSIENT':'VALIDATED FOR DESIGN USE'}</div>
             <p style="font-size:12.5px;color:#cbd5e1;">Geometry: ${state.cadName} (${state.dimension}, ${getDomainName()}) • BC Driver: ${BC_LABELS[state.bcDriver]} • Physics: ${state.compressibility} • Solver: ${state.solver} • Re: ${state.re.toLocaleString()} • Ma: ${state.mach} • Δs: ${state.deltaS_mm} mm</p>
             <div class="mono" style="font-size:11px;color:var(--muted);margin-top:8px;">Engineer: Viswasree Kanchamreddy • EngineerMind</div>
@@ -1700,7 +1740,43 @@ writeInterval   50;`;
         `;
       }
     }
+    function runStage5Comparison() {
+      const mode = document.getElementById('valMode').value;
+      const refSource = document.getElementById('valSource').value.trim() || (mode === 'academic' ? 'Reference Publication' : 'Design Baseline / Test Rig');
+      const metric = document.getElementById('valMetric').value.trim() || 'Primary Metric';
+      const unit = document.getElementById('valUnit').value.trim();
+      const refVal = parseFloat(document.getElementById('valRef').value);
+      const simVal = parseFloat(document.getElementById('valSim').value);
+      const tol = Math.max(0.1, parseFloat(document.getElementById('valTol').value) || 5);
 
+      const out = document.getElementById('valOutput');
+      if (isNaN(refVal) || isNaN(simVal) || refVal === 0) {
+        out.innerHTML = `<div class="warn-note">Please enter valid non-zero numbers for both Reference and Simulated values.</div>`;
+        return;
+      }
+
+      const absErr = Math.abs(simVal - refVal);
+      const pctErr = (absErr / Math.abs(refVal)) * 100;
+      const pass = pctErr <= tol;
+      const unitStr = unit ? ' ' + unit : '';
+
+      const reportText = mode === 'academic'
+        ? `Validation Summary (${state.cadName})\nThe ${state.dimension} ${state.domainType} CFD simulation was conducted in ${state.solver} using the ${state.recommendedTurb} turbulence model (Re = ${state.re.toLocaleString()}, Ma = ${state.mach}, target y+ = ${state.targetYPlus.toFixed(1)}, first-cell height Δs = ${state.deltaS_mm} mm). The simulated ${metric} (${simVal}${unitStr}) was compared against ${refSource} (${refVal}${unitStr}), yielding a relative error of ${pctErr.toFixed(2)}% (${pass ? 'within' : 'exceeding'} the ${tol}% validation tolerance).`
+        : `Design Verification Note (${state.cadName})\nCase Setup: ${state.solver} | ${state.dimension} ${getDomainName()} | ${BC_LABELS[state.bcDriver]} | Re = ${state.re.toLocaleString()} | Ma = ${state.mach} | Δs = ${state.deltaS_mm} mm.\nBenchmark: ${refSource}\nMetric (${metric}): Target/Baseline = ${refVal}${unitStr}, Simulated = ${simVal}${unitStr}, Deviation = ${pctErr.toFixed(2)}% (Limit: ±${tol}%).\nStatus: ${pass ? 'PASS — Meets tolerance.' : 'REVIEW — Outside tolerance limit.'}`;
+
+      out.innerHTML = `
+        <div class="grid-3" style="margin-top:12px;margin-bottom:10px;">
+          <div class="stat-box"><span class="stat-label">Absolute Difference</span><span class="stat-value" style="color:#fff;">${absErr.toFixed(4)}${unitStr}</span></div>
+          <div class="stat-box"><span class="stat-label">Relative Error</span><span class="stat-value" style="color:${pass ? 'var(--ok-hi)' : 'var(--rose)'};">${pctErr.toFixed(2)}%</span></div>
+          <div class="stat-box"><span class="stat-label">Check (±${tol}%)</span><span class="stat-value" style="color:${pass ? 'var(--ok-hi)' : 'var(--rose)'};">${pass ? 'PASS' : 'OUTSIDE LIMIT'}</span></div>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--accent-hi);text-transform:uppercase;margin-top:10px;">
+          ${mode === 'academic' ? 'Draft Thesis / Paper Validation Paragraph' : 'Draft Engineering Verification Note'}
+        </div>
+        ${codeBlock(reportText)}
+      `;
+    }
+    
     function goToStage(n){ state.activeStage=n; renderCurrentStage(); }
     function openModal(){
       pendingGeometry=null;
