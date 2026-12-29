@@ -1160,7 +1160,6 @@ writeInterval   50;`;
   </div>
   ${renderOpenFOAMStage3Steps()}
 ` : `
-            ${isOF ? renderOpenFOAMStage3Steps() : `
               ${stepCard('s3_1','Step 3.1: Select Solver','Setup → General','Double-click <strong>Setup</strong> (check <strong>Double Precision</strong>) → select <strong>'+state.recommendedSolverType+'</strong>.','Matched to Ma = '+state.mach+' and '+state.simType+'.','No warnings in console.')}
               ${stepCard('s3_2','Step 3.2: Physics & Turbulence Models','Setup → Models',(isComp?'Enable <strong>Energy Equation = ON</strong> and set fluid to <strong>Ideal Gas</strong>. ':'Keep Energy OFF unless solving heat transfer. ')+'Set viscous model to <strong>'+state.recommendedTurb+'</strong>.','Matches compressibility and boundary-layer physics.','Active models match setup.')}
               ${stepCard('s3_3','Step 3.3: Apply '+BC_LABELS[state.bcDriver],'Boundary Conditions','Assign <strong>inlet</strong> = <strong>'+BC_LABELS[state.bcDriver]+'</strong> using the exact values in the card above, <strong>outlet</strong> = Pressure Outlet, and <strong>wall</strong> = No-Slip Wall.','Matches your known engineering inputs directly.','No unassigned boundaries.')}
