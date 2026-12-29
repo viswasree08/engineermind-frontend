@@ -1694,7 +1694,8 @@ writeInterval   50;`;
           <div class="card">
             <div class="card-title">ASME V&V 20 Sign-Off</div>
             <div class="card">
-            <div class="card-title"><span>Benchmark Comparison & Report Draft</span><span class="pill-sky">Academic & Industry</span></div>
+            <div class="card">
+            <div class="card-title"><span>Multi-Metric Benchmark Comparison & Report Draft</span><span class="pill-sky">Academic & Industry</span></div>
             <div class="grid-3">
               <div>
                 <label style="font-size:11px;color:var(--muted);">Report Mode</label>
@@ -1712,68 +1713,162 @@ writeInterval   50;`;
                 <input type="number" id="valTol" value="5" step="0.5" class="input-field" />
               </div>
             </div>
-            <div class="grid-4">
-              <div>
-                <label style="font-size:11px;color:var(--muted);">Metric Name</label>
-                <input type="text" id="valMetric" value="Cd" placeholder="Cl, Cd, ΔP" class="input-field" />
-              </div>
-              <div>
-                <label style="font-size:11px;color:var(--muted);">Unit (optional)</label>
-                <input type="text" id="valUnit" placeholder="Pa, m/s" class="input-field" />
-              </div>
-              <div>
-                <label style="font-size:11px;color:var(--muted);">Reference Value</label>
-                <input type="number" id="valRef" step="any" placeholder="e.g. 0.012" class="input-field" />
-              </div>
-              <div>
-                <label style="font-size:11px;color:var(--muted);">Simulated Value</label>
-                <input type="number" id="valSim" step="any" placeholder="e.g. 0.0124" class="input-field" />
-              </div>
+
+            <div style="overflow-x:auto;margin-top:6px;margin-bottom:10px;">
+              <table style="width:100%;border-collapse:collapse;font-size:11px;color:var(--muted);">
+                <thead>
+                  <tr style="text-align:left;">
+                    <th style="padding:4px;">Metric</th>
+                    <th style="padding:4px;">Unit (opt.)</th>
+                    <th style="padding:4px;">Reference Value</th>
+                    <th style="padding:4px;">Simulated Value</th>
+                    <th style="padding:4px;width:44px;"></th>
+                  </tr>
+                </thead>
+                <tbody id="valTableBody">
+                  <tr>
+                    <td style="padding:6px 4px;"><input type="text" class="input-field val-metric" style="margin:0;" value="Cl" placeholder="e.g. Cl" /></td>
+                    <td style="padding:6px 4px;"><input type="text" class="input-field val-unit" style="margin:0;" value="" placeholder="Pa, m/s" /></td>
+                    <td style="padding:6px 4px;"><input type="number" step="any" class="input-field val-ref" style="margin:0;" placeholder="0.85" /></td>
+                    <td style="padding:6px 4px;"><input type="number" step="any" class="input-field val-sim" style="margin:0;" placeholder="0.83" /></td>
+                    <td style="padding:6px 4px;text-align:center;"><button type="button" class="btn-secondary" style="padding:6px 10px;font-size:11px;" onclick="removeValRow(this)">✕</button></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:6px 4px;"><input type="text" class="input-field val-metric" style="margin:0;" value="Cd" placeholder="e.g. Cd" /></td>
+                    <td style="padding:6px 4px;"><input type="text" class="input-field val-unit" style="margin:0;" value="" placeholder="Pa, m/s" /></td>
+                    <td style="padding:6px 4px;"><input type="number" step="any" class="input-field val-ref" style="margin:0;" placeholder="0.012" /></td>
+                    <td style="padding:6px 4px;"><input type="number" step="any" class="input-field val-sim" style="margin:0;" placeholder="0.0124" /></td>
+                    <td style="padding:6px 4px;text-align:center;"><button type="button" class="btn-secondary" style="padding:6px 10px;font-size:11px;" onclick="removeValRow(this)">✕</button></td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <button onclick="runStage5Comparison()" class="btn-primary">Compare & Draft Report</button>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" onclick="addValRow()" class="btn-secondary">+ Add Metric Row</button>
+              <button type="button" onclick="runStage5Comparison()" class="btn-primary">Compare & Draft Report</button>
+            </div>
             <div id="valOutput"></div>
-          </div>
-            <div style="font-size:14px;font-weight:700;color:${isAnom?'var(--rose)':'var(--ok-hi)'};margin-bottom:6px;">${isAnom?'REJECTED — SWITCH TO TRANSIENT':'VALIDATED FOR DESIGN USE'}</div>
-            <p style="font-size:12.5px;color:#cbd5e1;">Geometry: ${state.cadName} (${state.dimension}, ${getDomainName()}) • BC Driver: ${BC_LABELS[state.bcDriver]} • Physics: ${state.compressibility} • Solver: ${state.solver} • Re: ${state.re.toLocaleString()} • Ma: ${state.mach} • Δs: ${state.deltaS_mm} mm</p>
-            <div class="mono" style="font-size:11px;color:var(--muted);margin-top:8px;">Engineer: Viswasree Kanchamreddy • EngineerMind</div>
           </div>
         `;
       }
     }
+    function addValRow(metric = '', unit = '', refVal = '', simVal = '') {
+      const tbody = document.getElementById('valTableBody');
+      if (!tbody) return;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="padding:6px 4px;"><input type="text" class="input-field val-metric" style="margin:0;" value="${metric}" placeholder="e.g. Cd" /></td>
+        <td style="padding:6px 4px;"><input type="text" class="input-field val-unit" style="margin:0;" value="${unit}" placeholder="Pa, m/s" /></td>
+        <td style="padding:6px 4px;"><input type="number" step="any" class="input-field val-ref" style="margin:0;" value="${refVal}" placeholder="0.012" /></td>
+        <td style="padding:6px 4px;"><input type="number" step="any" class="input-field val-sim" style="margin:0;" value="${simVal}" placeholder="0.0124" /></td>
+        <td style="padding:6px 4px;text-align:center;">
+          <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:11px;" onclick="removeValRow(this)">✕</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function removeValRow(btn) {
+      const tbody = document.getElementById('valTableBody');
+      if (!tbody || tbody.children.length <= 1) return;
+      btn.closest('tr').remove();
+    }
+
     function runStage5Comparison() {
       const mode = document.getElementById('valMode').value;
       const refSource = document.getElementById('valSource').value.trim() || (mode === 'academic' ? 'Reference Publication' : 'Design Baseline / Test Rig');
-      const metric = document.getElementById('valMetric').value.trim() || 'Primary Metric';
-      const unit = document.getElementById('valUnit').value.trim();
-      const refVal = parseFloat(document.getElementById('valRef').value);
-      const simVal = parseFloat(document.getElementById('valSim').value);
       const tol = Math.max(0.1, parseFloat(document.getElementById('valTol').value) || 5);
-
+      const rows = Array.from(document.querySelectorAll('#valTableBody tr'));
       const out = document.getElementById('valOutput');
-      if (isNaN(refVal) || isNaN(simVal) || refVal === 0) {
-        out.innerHTML = `<div class="warn-note">Please enter valid non-zero numbers for both Reference and Simulated values.</div>`;
+
+      const results = [];
+      for (const tr of rows) {
+        const metric = tr.querySelector('.val-metric').value.trim() || 'Metric';
+        const unit = tr.querySelector('.val-unit').value.trim();
+        const refVal = parseFloat(tr.querySelector('.val-ref').value);
+        const simVal = parseFloat(tr.querySelector('.val-sim').value);
+        if (isNaN(refVal) || isNaN(simVal) || refVal === 0) continue;
+        const absErr = Math.abs(simVal - refVal);
+        const pctErr = (absErr / Math.abs(refVal)) * 100;
+        const pass = pctErr <= tol;
+        results.push({ metric, unit, refVal, simVal, absErr, pctErr, pass });
+      }
+
+      if (results.length === 0) {
+        out.innerHTML = `<div class="warn-note" style="margin-top:10px;">Please enter valid non-zero numbers for both Reference and Simulated values in at least one row.</div>`;
         return;
       }
 
-      const absErr = Math.abs(simVal - refVal);
-      const pctErr = (absErr / Math.abs(refVal)) * 100;
-      const pass = pctErr <= tol;
-      const unitStr = unit ? ' ' + unit : '';
+      const allPass = results.every(r => r.pass);
+      const maxErr = Math.max(...results.map(r => r.pctErr));
+      const passCount = results.filter(r => r.pass).length;
 
-      const reportText = mode === 'academic'
-        ? `Validation Summary (${state.cadName})\nThe ${state.dimension} ${state.domainType} CFD simulation was conducted in ${state.solver} using the ${state.recommendedTurb} turbulence model (Re = ${state.re.toLocaleString()}, Ma = ${state.mach}, target y+ = ${state.targetYPlus.toFixed(1)}, first-cell height Δs = ${state.deltaS_mm} mm). The simulated ${metric} (${simVal}${unitStr}) was compared against ${refSource} (${refVal}${unitStr}), yielding a relative error of ${pctErr.toFixed(2)}% (${pass ? 'within' : 'exceeding'} the ${tol}% validation tolerance).`
-        : `Design Verification Note (${state.cadName})\nCase Setup: ${state.solver} | ${state.dimension} ${getDomainName()} | ${BC_LABELS[state.bcDriver]} | Re = ${state.re.toLocaleString()} | Ma = ${state.mach} | Δs = ${state.deltaS_mm} mm.\nBenchmark: ${refSource}\nMetric (${metric}): Target/Baseline = ${refVal}${unitStr}, Simulated = ${simVal}${unitStr}, Deviation = ${pctErr.toFixed(2)}% (Limit: ±${tol}%).\nStatus: ${pass ? 'PASS — Meets tolerance.' : 'REVIEW — Outside tolerance limit.'}`;
+      const tableRowsHtml = results.map(r => `
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:8px 10px;font-weight:600;color:#fff;">${r.metric}${r.unit ? ` <span style="color:var(--muted);font-weight:400;">(${r.unit})</span>` : ''}</td>
+          <td class="mono" style="padding:8px 10px;color:#e2e8f0;">${r.refVal}</td>
+          <td class="mono" style="padding:8px 10px;color:#e2e8f0;">${r.simVal}</td>
+          <td class="mono" style="padding:8px 10px;color:#cbd5e1;">${r.absErr.toFixed(4)}</td>
+          <td class="mono" style="padding:8px 10px;color:${r.pass ? 'var(--ok-hi)' : 'var(--rose)'};font-weight:700;">${r.pctErr.toFixed(2)}%</td>
+          <td style="padding:8px 10px;"><span class="${r.pass ? 'pill' : 'pill-amber'}" style="color:${r.pass ? 'var(--ok-hi)' : 'var(--rose)'};">${r.pass ? 'PASS' : 'REVIEW'}</span></td>
+        </tr>
+      `).join('');
+
+      const mdLines = [
+        `| Metric | Unit | Reference (${refSource}) | Simulated | Abs Diff | Error (%) | Status (±${tol}%) |`,
+        `|---|---|---:|---:|---:|---:|---|`,
+        ...results.map(r => `| ${r.metric} | ${r.unit || '-'} | ${r.refVal} | ${r.simVal} | ${r.absErr.toFixed(4)} | ${r.pctErr.toFixed(2)}% | ${r.pass ? 'PASS' : 'REVIEW'} |`)
+      ].join('\n');
+
+      const latexRows = results.map(r =>
+        `${r.metric} & ${r.unit || '-'} & ${r.refVal} & ${r.simVal} & ${r.pctErr.toFixed(2)}\\% & ${r.pass ? 'PASS' : 'REVIEW'} \\\\`
+      ).join('\n');
+      const latexTable = `\\begin{table}[htbp]
+\\centering
+\\caption{Validation comparison against ${refSource} (${state.cadName})}
+\\begin{tabular}{l l r r r c}
+\\hline
+Metric & Unit & Reference & Simulated & Error & Status \\\\
+\\hline
+${latexRows}
+\\hline
+\\end{tabular}
+\\end{table}`;
+
+      const summaryText = mode === 'academic'
+        ? `Validation Summary (${state.cadName})\nThe ${state.dimension} ${state.domainType} CFD simulation was performed in ${state.solver} using the ${state.recommendedTurb} turbulence model (Re = ${state.re.toLocaleString()}, Ma = ${state.mach}, target y+ = ${state.targetYPlus.toFixed(1)}, first-cell height Δs = ${state.deltaS_mm} mm). Across ${results.length} benchmark metric(s) compared against ${refSource}, ${passCount}/${results.length} met the ±${tol}% tolerance limit (max relative error: ${maxErr.toFixed(2)}%).`
+        : `Design Verification Note (${state.cadName})\nSetup: ${state.solver} | ${state.dimension} ${getDomainName()} | ${BC_LABELS[state.bcDriver]} | Re = ${state.re.toLocaleString()} | Ma = ${state.mach} | Δs = ${state.deltaS_mm} mm.\nBenchmark: ${refSource}\nMetrics Checked: ${results.length} | Passed (±${tol}%): ${passCount}/${results.length} | Max Deviation: ${maxErr.toFixed(2)}%.\nOverall Status: ${allPass ? 'PASS — All metrics within specification.' : 'REVIEW — One or more metrics exceed tolerance.'}`;
 
       out.innerHTML = `
-        <div class="grid-3" style="margin-top:12px;margin-bottom:10px;">
-          <div class="stat-box"><span class="stat-label">Absolute Difference</span><span class="stat-value" style="color:#fff;">${absErr.toFixed(4)}${unitStr}</span></div>
-          <div class="stat-box"><span class="stat-label">Relative Error</span><span class="stat-value" style="color:${pass ? 'var(--ok-hi)' : 'var(--rose)'};">${pctErr.toFixed(2)}%</span></div>
-          <div class="stat-box"><span class="stat-label">Check (±${tol}%)</span><span class="stat-value" style="color:${pass ? 'var(--ok-hi)' : 'var(--rose)'};">${pass ? 'PASS' : 'OUTSIDE LIMIT'}</span></div>
+        <div class="grid-3" style="margin-top:14px;margin-bottom:12px;">
+          <div class="stat-box"><span class="stat-label">Metrics Passed</span><span class="stat-value" style="color:${allPass ? 'var(--ok-hi)' : 'var(--amber)'};">${passCount} / ${results.length}</span></div>
+          <div class="stat-box"><span class="stat-label">Max Relative Error</span><span class="stat-value" style="color:${maxErr <= tol ? 'var(--ok-hi)' : 'var(--rose)'};">${maxErr.toFixed(2)}%</span></div>
+          <div class="stat-box"><span class="stat-label">Overall Status (±${tol}%)</span><span class="stat-value" style="color:${allPass ? 'var(--ok-hi)' : 'var(--rose)'};">${allPass ? 'PASS' : 'REVIEW'}</span></div>
+        </div>
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--bg);margin-bottom:12px;">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border-hi);background:#0f172a;color:var(--muted);font-size:10.5px;text-transform:uppercase;">
+                <th style="padding:8px 10px;">Metric</th>
+                <th style="padding:8px 10px;">Reference</th>
+                <th style="padding:8px 10px;">Simulated</th>
+                <th style="padding:8px 10px;">Abs Diff</th>
+                <th style="padding:8px 10px;">Error %</th>
+                <th style="padding:8px 10px;">Status</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHtml}</tbody>
+          </table>
         </div>
         <div style="font-size:11px;font-weight:700;color:var(--accent-hi);text-transform:uppercase;margin-top:10px;">
-          ${mode === 'academic' ? 'Draft Thesis / Paper Validation Paragraph' : 'Draft Engineering Verification Note'}
+          ${mode === 'academic' ? 'Draft Thesis / Paper Validation Summary' : 'Draft Engineering Verification Note'}
         </div>
-        ${codeBlock(reportText)}
+        ${codeBlock(summaryText)}
+        <div style="font-size:11px;font-weight:700;color:var(--accent-hi);text-transform:uppercase;margin-top:10px;">Copy-Paste Markdown Table</div>
+        ${codeBlock(mdLines)}
+        <div style="font-size:11px;font-weight:700;color:var(--accent-hi);text-transform:uppercase;margin-top:10px;">Copy-Paste LaTeX Table</div>
+        ${codeBlock(latexTable)}
       `;
     }
     
