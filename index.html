@@ -1153,7 +1153,7 @@ writeInterval   50;`;
           ${renderStage3Cards()}
           <div class="card">
             <div class="card-title">Click-by-Click ${state.solver} Setup</div>
-            ${isOF ? `
+  ${isOF ? `
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:12px;border:1px solid rgba(56,189,248,0.35);background:rgba(56,189,248,0.06);border-radius:8px;">
     <span style="font-size:12px;color:#e2e8f0;">Skip manual file creation — download your auto-filled <code class="mono">0/</code>, <code class="mono">constant/</code>, and <code class="mono">system/</code> folders:</span>
     <button onclick="downloadOpenFOAMCaseZip()" class="btn-primary">⬇ Download OpenFOAM Case ZIP</button>
