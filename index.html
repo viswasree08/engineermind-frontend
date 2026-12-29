@@ -157,6 +157,7 @@
       .card, .step-item { background: #fff; border: 1px solid #ccc; color: #000; }
     }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
 
@@ -882,7 +883,133 @@
 
       return bcCard + refOrMonitorCard;
     }
+async function downloadOpenFOAMCaseZip() {
+      if (typeof JSZip === 'undefined') {
+        alert('ZIP library still loading — please wait a second and try again.');
+        return;
+      }
+      const zip = new JSZip();
+      const nu = (state.mu / Math.max(state.rho, 1e-6)).toExponential(3);
+      const isExt = state.domainType === 'external';
+      const aoaRad = state.aoaDeg * Math.PI / 180;
+      const ux = isExt ? (state.velocity * Math.cos(aoaRad)).toFixed(2) : state.velocity;
+      const uy = isExt ? (state.velocity * Math.sin(aoaRad)).toFixed(2) : 0;
+      const pVal = state.bcDriver === 'pressure' ? (state.poutKpa * 1000).toFixed(0) : (state.poutVelKpa * 1000).toFixed(0);
+      const pInVal = (state.pinKpa * 1000).toFixed(0);
 
+      const uFile = `FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+dimensions      [0 1 -1 0 0 0 0];
+internalField   uniform (${ux}${uy} 0);
+boundaryField
+{
+    inlet  { type ${state.bcDriver === 'pressure' ? 'pressureInletOutletVelocity; value uniform (0 0 0);' : `fixedValue; value uniform (${ux} ${uy} 0);`} }
+    outlet { type zeroGradient; }
+    wall   { type noSlip; }
+}
+`;
+      const pFile = `FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      p;
+}
+dimensions      [0 2 -2 0 0 0 0];
+internalField   uniform ${pVal};
+boundaryField
+{
+    inlet  { type ${state.bcDriver === 'pressure' ? `totalPressure; p0 uniform ${pInVal};` : 'zeroGradient;'} }
+    outlet { type fixedValue; value uniform ${pVal}; }
+    wall   { type zeroGradient; }
+}
+`;
+      const transportFile = `FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      transportProperties;
+}
+transportModel  Newtonian;
+nu              [0 2 -1 0 0 0 0] ${nu};
+`;
+      const turbFile = `FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      turbulenceProperties;
+}
+simulationType  RAS;
+RAS
+{
+    RASModel        kOmegaSST;
+    turbulence      on;
+    printCoeffs     on;
+}
+`;
+      const controlFile = `FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+application     ${state.recommendedOpenFOAM};
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         500;
+deltaT          1;
+writeControl    timeStep;
+writeInterval   50;
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  6;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+`;
+      const readme = `EngineerMind OpenFOAM Starter Case
+Case: ${state.cadName}
+Solver: ${state.recommendedOpenFOAM}
+Domain: ${getDomainName()}
+BC Driver: ${BC_LABELS[state.bcDriver] || state.bcDriver}
+
+Quick Start (Ubuntu / WSL):
+1. Unzip this folder and copy your watertight model.stl (in meters) into constant/triSurface/
+2. Run: blockMesh
+3. Run: snappyHexMesh -overwrite
+4. Run: checkMesh
+5. Run: ${state.recommendedOpenFOAM} \vert{} tee log.${state.recommendedOpenFOAM}
+6. Run: paraFoam
+`;
+      const folder = zip.folder("engineermind_openfoam_case");
+      folder.folder("0").file("U", uFile);
+      folder.folder("0").file("p", pFile);
+      const constF = folder.folder("constant");
+      constF.folder("triSurface");
+      constF.file("transportProperties", transportFile);
+      constF.file("turbulenceProperties", turbFile);
+      folder.folder("system").file("controlDict", controlFile);
+      folder.file("README_RUN.txt", readme);
+
+      const blob = await zip.generateAsync({ type: "blob" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "engineermind_openfoam_case.zip";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    
     function renderOpenFOAMStage3Steps() {
       const nu = (state.mu / Math.max(state.rho, 1e-6)).toExponential(3);
       const isExt = state.domainType === 'external';
@@ -967,6 +1094,9 @@ writeInterval   50;`;
           <div class="card">
             <div class="card-title">Click-by-Click ${state.solver} Setup</div>
             ${isOF ? `
+            <div class="warn-note" style="margin-bottom:12px;">
+            <strong>New to OpenFOAM?</strong> OpenFOAM does not edit CAD. Clean and close your geometry first in a free tool like <strong>FreeCAD</strong>: open <strong>${state.cadName}</strong> → convert/repair to a single closed solid (scaled to <strong>meters</strong>) → <strong>File → Export → STL Mesh (*.stl)</strong> → save it as <code class="mono">constant/triSurface/model.stl</code>.
+            </div>
               ${stepCard('s1_1','Step 1.1: Create Your OpenFOAM Case Folders','Terminal','Open Ubuntu/WSL terminal and run:' + codeBlock(`mkdir -p openfoam_case/{0,constant/triSurface,system}\ncd openfoam_case`),'Every OpenFOAM case needs 0/ (BCs), constant/ (mesh & fluid), and system/ (solver settings).','Three folders appear when you run ls.')}
               ${stepCard('s1_2','Step 1.2: Place Your Surface Geometry','triSurface','Convert <strong>'+state.cadName+'</strong> to a closed watertight <code class="mono">.stl</code> (in meters) and copy it into <code class="mono">constant/triSurface/</code>. Check it with:' + codeBlock(`surfaceCheck constant/triSurface/model.stl`),'OpenFOAM meshing tools read STL surfaces in meters by default.','Reports a closed surface with no bad edges.')}
               ${stepCard('s1_3','Step 1.3: Generate Background Domain Mesh','blockMesh','Define your outer domain box in <code class="mono">system/blockMeshDict</code> and run:' + codeBlock(`blockMesh`),'Creates the base grid surrounding or enclosing your geometry.','Ends with "End" and no fatal errors.')}
@@ -1023,6 +1153,13 @@ writeInterval   50;`;
           ${renderStage3Cards()}
           <div class="card">
             <div class="card-title">Click-by-Click ${state.solver} Setup</div>
+            ${isOF ? `
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:12px;border:1px solid rgba(56,189,248,0.35);background:rgba(56,189,248,0.06);border-radius:8px;">
+    <span style="font-size:12px;color:#e2e8f0;">Skip manual file creation — download your auto-filled <code class="mono">0/</code>, <code class="mono">constant/</code>, and <code class="mono">system/</code> folders:</span>
+    <button onclick="downloadOpenFOAMCaseZip()" class="btn-primary">⬇ Download OpenFOAM Case ZIP</button>
+  </div>
+  ${renderOpenFOAMStage3Steps()}
+` : `
             ${isOF ? renderOpenFOAMStage3Steps() : `
               ${stepCard('s3_1','Step 3.1: Select Solver','Setup → General','Double-click <strong>Setup</strong> (check <strong>Double Precision</strong>) → select <strong>'+state.recommendedSolverType+'</strong>.','Matched to Ma = '+state.mach+' and '+state.simType+'.','No warnings in console.')}
               ${stepCard('s3_2','Step 3.2: Physics & Turbulence Models','Setup → Models',(isComp?'Enable <strong>Energy Equation = ON</strong> and set fluid to <strong>Ideal Gas</strong>. ':'Keep Energy OFF unless solving heat transfer. ')+'Set viscous model to <strong>'+state.recommendedTurb+'</strong>.','Matches compressibility and boundary-layer physics.','Active models match setup.')}
