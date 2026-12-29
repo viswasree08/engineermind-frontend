@@ -977,6 +977,134 @@ timeFormat      general;
 timePrecision   6;
 runTimeModifiable true;
 `;
+  const fvSchemesFile = `FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSchemes;
+}
+ddtSchemes
+{
+    default         ${state.simType === 'transient' ? 'Euler' : 'steadyState'};
+}
+gradSchemes
+{
+    default         Gauss linear;
+}
+divSchemes
+{
+    default         none;
+    div(phi,U)      bounded Gauss linearUpwind grad(U);
+    div(phi,k)      bounded Gauss upwind;
+    div(phi,omega)  bounded Gauss upwind;
+    div((nuEff*dev2(T(grad(U))))) Gauss linear;
+}
+laplacianSchemes
+{
+    default         Gauss linear corrected;
+}
+interpolationSchemes
+{
+    default         linear;
+}
+snGradSchemes
+{
+    default         corrected;
+}
+wallDist
+{
+    method          meshWave;
+}
+`;
+
+      const fvSolutionFile = `FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvSolution;
+}
+solvers
+{
+    p
+    {
+        solver          GAMG;
+        smoother        GaussSeidel;
+        tolerance       1e-06;
+        relTol          0.01;
+    }
+    "(U|k|omega)"
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-05;
+        relTol          0.1;
+    }
+}
+SIMPLE
+{
+    nNonOrthogonalCorrectors 0;
+    consistent      yes;
+    residualControl
+    {
+        p               1e-4;
+        U               1e-4;
+        "(k|omega)"     1e-4;
+    }
+}
+relaxationFactors
+{
+    equations
+    {
+        U               0.7;
+        "(k|omega)"     0.7;
+    }
+}
+`;
+
+      const L = Math.max(state.flowLength, 0.01);
+      const xMin = (-2 * L).toFixed(3), xMax = (5 * L).toFixed(3);
+      const yMin = (-2 * L).toFixed(3), yMax = (2 * L).toFixed(3);
+      const zMin = (-2 * L).toFixed(3), zMax = (2 * L).toFixed(3);
+
+      const blockMeshFile = `FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// Starter background box sized around Char. Length = ${L.toFixed(3)} m
+// Adjust vertices to match your STL bounding box before running blockMesh.
+scale   1;
+
+vertices
+(
+    (${xMin} ${yMin} ${zMin})
+    (${xMax} ${yMin} ${zMin})
+    (${xMax} ${yMax} ${zMin})
+    (${xMin} ${yMax} ${zMin})
+    (${xMin} ${yMin} ${zMax})
+    (${xMax} ${yMin} ${zMax})
+    (${xMax} ${yMax} ${zMax})
+    (${xMin} ${yMax} ${zMax})
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) (40 20 20) simpleGrading (1 1 1)
+);
+
+edges ( );
+
+boundary
+(
+    inlet  { type patch; faces ( (0 4 7 3) ); }
+    outlet { type patch; faces ( (1 2 6 5) ); }
+    walls  { type wall;  faces ( (0 1 5 4) (3 7 6 2) (0 3 2 1) (4 5 6 7) ); }
+);
+`;
       const readme = `EngineerMind OpenFOAM Starter Case
 Case: ${state.cadName}
 Solver: ${state.recommendedOpenFOAM}
@@ -999,6 +1127,9 @@ Quick Start (Ubuntu / WSL):
       constF.file("transportProperties", transportFile);
       constF.file("turbulenceProperties", turbFile);
       folder.folder("system").file("controlDict", controlFile);
+      folder.folder("system").file("fvSchemes", fvSchemesFile);
+      folder.folder("system").file("fvSolution", fvSolutionFile);
+      folder.folder("system").file("blockMeshDict", blockMeshFile);
       folder.file("README_RUN.txt", readme);
 
       const blob = await zip.generateAsync({ type: "blob" });
