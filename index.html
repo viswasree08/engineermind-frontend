@@ -158,6 +158,8 @@
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body>
 
@@ -572,6 +574,73 @@
       }
     }
 
+    let activeThreeCleanup = null;
+    function initThreePreview(containerId, pts) {
+      const container = document.getElementById(containerId);
+      if (!container || typeof THREE === 'undefined' || !pts || pts.length < 2) return false;
+      if (activeThreeCleanup) { activeThreeCleanup(); activeThreeCleanup = null; }
+
+      const W = container.clientWidth || 640;
+      const H = 240;
+      container.innerHTML = '';
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050810);
+
+      const camera = new THREE.PerspectiveCamera(45, W / H, 0.01, 10000);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(W, H);
+      renderer.setPixelRatio(window.devicePixelRatio || 1);
+      container.appendChild(renderer.domElement);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+
+      // Build 3D point cloud from preview points (X, Y, optional Z)
+      const positions = new Float32Array(pts.length * 3);
+      let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,minZ=Infinity,maxZ=-Infinity;
+      for (let i = 0; i < pts.length; i++) {
+        const x = pts[i][0] || 0, y = pts[i][1] || 0, z = pts[i][2] || 0;
+        positions[i*3] = x; positions[i*3+1] = y; positions[i*3+2] = z;
+        if(x<minX)minX=x; if(x>maxX)maxX=x;
+        if(y<minY)minY=y; if(y>maxY)maxY=y;
+        if(z<minZ)minZ=z; if(z>maxZ)maxZ=z;
+      }
+      const cx = (minX+maxX)/2, cy = (minY+maxY)/2, cz = (minZ+maxZ)/2;
+      const maxDim = Math.max(maxX-minX, maxY-minY, maxZ-minZ, 0.001);
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.translate(-cx, -cy, -cz);
+
+      const mat = new THREE.PointsMaterial({ color: 0x38bdf8, size: Math.max(maxDim * 0.015, 0.002) });
+      const cloud = new THREE.Points(geo, mat);
+      scene.add(cloud);
+
+      const grid = new THREE.GridHelper(maxDim * 2, 12, 0x1e293b, 0x0f172a);
+      grid.position.y = -(maxY - minY) / 2 - maxDim * 0.05;
+      scene.add(grid);
+
+      camera.position.set(maxDim * 1.1, maxDim * 0.7, maxDim * 1.4);
+      controls.target.set(0, 0, 0);
+      controls.update();
+
+      let animId;
+      function animate() {
+        animId = requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      activeThreeCleanup = () => {
+        cancelAnimationFrame(animId);
+        renderer.dispose();
+        geo.dispose();
+        mat.dispose();
+      };
+      return true;
+    }
     function computeBBoxAndSample(points) {
       let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,minZ=Infinity,maxZ=-Infinity;
       for (const p of points) {
@@ -1211,7 +1280,7 @@ writeInterval   50;`;
               <div class="stat-box"><span class="stat-label">ΔZ (${state.units})</span><span class="stat-value" style="color:#fff;">${state.bbox.dz}</span></div>
               <div class="stat-box"><span class="stat-label">Vertices</span><span class="stat-value" style="color:var(--sky);">${state.pointCount.toLocaleString()}</span></div>
             </div>
-            <div class="preview-wrap"><canvas id="geoCanvas"></canvas><div class="preview-meta"><span>2D Projection (X–Y)</span><span>${state.parseNote}</span></div></div>
+            <div class="preview-wrap"><div id="geo3DContainer" style="width:100%;height:240px;"></div><div class="preview-meta"><span>2D Projection (X–Y)</span><span>${state.parseNote}</span></div></div>
             ${state.isOpenShell ? `<div class="warn-note"><strong>Open Surface/Shell Detected (0 Solids):</strong> Before extracting the fluid volume or meshing, stitch the open faces together (<strong>Repair → Stitch</strong>), cap open inlet/outlet ends, and form a closed volume.</div>` : ''}
             ${isCoord ? `<div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
               <span style="font-size:12px;color:var(--amber);">Raw coordinates are <strong>not</strong> yet a solid/surface CAD model.</span>
@@ -1249,7 +1318,7 @@ writeInterval   50;`;
           </div>
           <button onclick="goToStage(2)" class="btn-primary">Proceed to Stage 2: Meshing & GCI Plan →</button>
         `;
-        setTimeout(()=>{ drawPointsOnCanvas('geoCanvas', state.previewPoints, state.isCoordFile); drawDomainDiagram(); const dl=document.getElementById('btnDownloadCurve'); if(dl) dl.onclick=downloadSpaceClaimCurve; },0);
+        setTimeout(()=>{ initThreePreview('geo3DContainer', state.previewPoints); drawDomainDiagram(); const dl=document.getElementById('btnDownloadCurve'); if(dl) dl.onclick=downloadSpaceClaimCurve; },0);
       } else if(state.activeStage===2){
         canvas.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h2 style="font-size:19px;font-weight:700;">Stage 2: Meshing Strategy & Grid Independence</h2><span class="pill-sky">${state.dimension} • ${state.solver}</span></div>
