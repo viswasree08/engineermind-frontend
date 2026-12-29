@@ -1696,6 +1696,16 @@ writeInterval   50;`;
             <div class="card">
             <div class="card">
             <div class="card-title"><span>Multi-Metric Benchmark Comparison & Report Draft</span><span class="pill-sky">Academic & Industry</span></div>
+            <div style="border:1px dashed var(--border-hi);border-radius:8px;padding:10px 12px;margin-bottom:12px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div style="font-size:11.5px;color:var(--muted);">
+                <strong style="color:#e2e8f0;">Optional:</strong> Upload a reference paper or test report (<code class="mono">.pdf</code>) to pre-fill candidate benchmark values.
+              </div>
+              <div>
+                <input type="file" id="valPdfInput" accept=".pdf" style="display:none;" onchange="uploadReferencePDF(this)" />
+                <button type="button" class="btn-secondary" style="padding:6px 12px;font-size:12px;" onclick="document.getElementById('valPdfInput').click()">Upload Reference PDF</button>
+              </div>
+              <div id="valPdfStatus" style="width:100%;font-size:11px;color:var(--muted);line-height:1.45;"></div>
+            </div>
             <div class="grid-3">
               <div>
                 <label style="font-size:11px;color:var(--muted);">Report Mode</label>
@@ -1774,7 +1784,67 @@ writeInterval   50;`;
       if (!tbody || tbody.children.length <= 1) return;
       btn.closest('tr').remove();
     }
+    async function uploadReferencePDF(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const status = document.getElementById('valPdfStatus');
+      if (status) {
+        status.style.color = '#38bdf8';
+        status.innerText = `Reading ${f.name}...`;
+      }
 
+      try {
+        const fd = new FormData();
+        fd.append('file', f);
+        const res = await fetch(`${BACKEND_URL}/api/validation/extract-pdf`, {
+          method: 'POST',
+          body: fd
+        });
+        if (!res.ok) {
+          let detail = 'HTTP ' + res.status;
+          try { const err = await res.json(); if (err.detail) detail = err.detail; } catch (_) {}
+          throw new Error(detail);
+        }
+
+        const data = await res.json();
+        const srcInput = document.getElementById('valSource');
+        if (srcInput && !srcInput.value.trim()) {
+          srcInput.value = f.name.replace(/\.pdf$/i, '');
+        }
+
+        // Pre-fill extracted metrics into the multi-metric table
+        if (data.candidates && data.candidates.length > 0) {
+          const tbody = document.getElementById('valTableBody');
+          if (tbody) {
+            tbody.innerHTML = '';
+            for (const c of data.candidates) {
+              addValRow(c.metric, c.unit || '', c.value, '');
+            }
+          }
+        }
+
+        const hints = data.setup_hints || {};
+        const hintParts = [];
+        if (hints.reynolds) hintParts.push(`Re = ${hints.reynolds}`);
+        if (hints.mach) hintParts.push(`Ma = ${hints.mach}`);
+        if (hints.turbulence_model) hintParts.push(`Model: ${hints.turbulence_model}`);
+
+        if (status) {
+          status.style.color = '#34d399';
+          status.innerHTML = `Scanned <strong>${data.pages_scanned}/${data.page_count}</strong> page(s) — found <strong>${(data.candidates || []).length}</strong> candidate metric(s).` +
+            (hintParts.length ? `<br/><span style="color:#cbd5e1;">Detected setup hints: ${hintParts.join(' • ')}</span>` : '') +
+            `<br/><span style="color:#94a3b8;font-size:10.5px;">Please verify extracted reference values and enter your Simulated values before comparing.</span>`;
+        }
+      } catch (err) {
+        if (status) {
+          status.style.color = '#fbbf24';
+          status.innerText = `PDF read error: ${err.message}`;
+        }
+      } finally {
+        input.value = '';
+      }
+    }
+    
     function runStage5Comparison() {
       const mode = document.getElementById('valMode').value;
       const refSource = document.getElementById('valSource').value.trim() || (mode === 'academic' ? 'Reference Publication' : 'Design Baseline / Test Rig');
