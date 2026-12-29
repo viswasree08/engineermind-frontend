@@ -1348,7 +1348,7 @@ writeInterval   50;`;
           </div>
           <button onclick="goToStage(2)" class="btn-primary">Proceed to Stage 2: Meshing & GCI Plan →</button>
         `;
-        setTimeout(()=>{ initThreePreview('geo3DContainer', state.previewPoints, state.previewTriangles, state.isCoordFile);, state.previewPoints); drawDomainDiagram(); const dl=document.getElementById('btnDownloadCurve'); if(dl) dl.onclick=downloadSpaceClaimCurve; },0);
+        setTimeout(()=>{initThreePreview('geo3DContainer', state.previewPoints, state.previewTriangles, state.isCoordFile);, state.previewPoints); drawDomainDiagram(); const dl=document.getElementById('btnDownloadCurve'); if(dl) dl.onclick=downloadSpaceClaimCurve; },0);
       } else if(state.activeStage===2){
         canvas.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><h2 style="font-size:19px;font-weight:700;">Stage 2: Meshing Strategy & Grid Independence</h2><span class="pill-sky">${state.dimension} • ${state.solver}</span></div>
