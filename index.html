@@ -2306,7 +2306,7 @@ ${latexRows}
     let mouse = { x: 0.67, y: 0.5, active: false };
 
     const particles = [];
-    const COUNT = 200;
+    const COUNT = 220;
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2318,20 +2318,16 @@ ${latexRows}
     }
 
     function spawn(randomDepth) {
-      const angle = Math.random() * Math.PI * 2;
-      // z goes from 0 (far out toward the viewer/screen edges) to 1 (deep inside the fan core)
-      const z = randomDepth ? Math.random() : 0;
-      const spread = 0.55 + Math.random() * 0.75;
       return {
-        angle,
-        z,
-        speed: 0.006 + Math.random() * 0.007,
-        swirl: (0.012 + Math.random() * 0.018), // matches fan rotation direction
-        spread,
+        angle: Math.random() * Math.PI * 2,
+        z: randomDepth ? Math.random() * 0.92 : 0,
+        speed: 0.011 + Math.random() * 0.012, // ~2x faster so motion is immediately clear
+        swirl: 0.022 + Math.random() * 0.022,
+        spread: 0.55 + Math.random() * 0.72,
         trail: [],
-        maxTrail: 12 + Math.floor(Math.random() * 10),
-        width: 1.2 + Math.random() * 1.4,
-        alpha: 0.4 + Math.random() * 0.5
+        maxTrail: 14 + Math.floor(Math.random() * 10),
+        width: 1.5 + Math.random() * 1.4,
+        alpha: 0.55 + Math.random() * 0.4
       };
     }
 
@@ -2347,12 +2343,11 @@ ${latexRows}
       mouse.active = false;
     });
 
-    // Cool blue far outside -> cyan -> amber -> fiery orange entering the blades
     function getThermalColor(z) {
-      if (z < 0.42) {
-        return { r: 56, g: 189, b: 248 }; // cool ambient intake air
+      if (z < 0.45) {
+        return { r: 56, g: 189, b: 248 }; // Cool cyan-blue intake
       } else if (z < 0.72) {
-        const t = (z - 0.42) / 0.30;
+        const t = (z - 0.45) / 0.27;
         return {
           r: Math.round(56 + (251 - 56) * t),
           g: Math.round(189 + (191 - 189) * t),
@@ -2375,24 +2370,21 @@ ${latexRows}
       const baseX = isWide ? W * 0.67 : W * 0.5;
       const baseY = isWide ? H * 0.50 : H * 0.55;
 
-      // Subtle mouse offset shifts the inflow axis
-      const cx = mouse.active ? baseX + (mouse.x * W - baseX) * 0.08 : baseX;
-      const cy = mouse.active ? baseY + (mouse.y * H - baseY) * 0.08 : baseY;
+      const cx = mouse.active ? baseX + (mouse.x * W - baseX) * 0.1 : baseX;
+      const cy = mouse.active ? baseY + (mouse.y * H - baseY) * 0.1 : baseY;
 
-      const maxR = Math.max(W * 0.65, H * 0.85);
-      const minR = 24;
+      const maxR = Math.max(W * 0.62, H * 0.8);
+      const minR = 22;
 
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
       for (let p of particles) {
-        // Accelerate as air gets pulled deeper into the engine core
-        p.z += p.speed * (0.7 + p.z * 2.1);
-        p.angle += p.swirl * (0.6 + p.z * 1.4);
+        p.z += p.speed * (0.85 + p.z * 2.4);
+        p.angle += p.swirl * (0.8 + p.z * 1.5);
 
         const inv = 1 - p.z;
-        const r = minR + (maxR - minR) * Math.pow(inv, 1.45) * p.spread;
-
+        const r = minR + (maxR - minR) * Math.pow(inv, 1.4) * p.spread;
         const x = cx + Math.cos(p.angle) * r;
         const y = cy + Math.sin(p.angle) * r * 0.92;
 
@@ -2401,7 +2393,7 @@ ${latexRows}
 
         if (p.trail.length > 2) {
           const c = getThermalColor(p.z);
-          const fade = Math.min(1, p.z * 3.5) * Math.min(1, (1 - p.z) * 4.5);
+          const fade = Math.min(1, p.z * 4.5) * Math.min(1, (1 - p.z) * 5);
           const a = p.alpha * fade;
 
           const grad = ctx.createLinearGradient(
@@ -2411,7 +2403,7 @@ ${latexRows}
           grad.addColorStop(1, `rgba(${c.r},${c.g},${c.b},${a.toFixed(2)})`);
 
           ctx.strokeStyle = grad;
-          ctx.lineWidth = p.width * (0.7 + p.z * 0.9);
+          ctx.lineWidth = p.width * (0.85 + p.z * 0.85);
           ctx.beginPath();
           ctx.moveTo(p.trail[0].x, p.trail[0].y);
           for (let i = 1; i < p.trail.length; i++) {
@@ -2419,10 +2411,9 @@ ${latexRows}
           }
           ctx.stroke();
 
-          // Glowing head dot at the tip
           ctx.fillStyle = `rgba(${Math.min(255, c.r + 45)},${Math.min(255, c.g + 45)},${Math.min(255, c.b + 45)},${Math.min(1, a + 0.15).toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(x, y, p.width * (0.55 + p.z * 0.35), 0, Math.PI * 2);
+          ctx.arc(x, y, p.width * (0.65 + p.z * 0.35), 0, Math.PI * 2);
           ctx.fill();
         }
 
