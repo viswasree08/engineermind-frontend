@@ -1824,6 +1824,7 @@ writeInterval   50;`;
         }
 
         const hints = data.setup_hints || {};
+        state.pdfHints = hints;
         const hintParts = [];
         if (hints.reynolds) hintParts.push(`Re = ${hints.reynolds}`);
         if (hints.mach) hintParts.push(`Ma = ${hints.mach}`);
@@ -1845,6 +1846,83 @@ writeInterval   50;`;
       }
     }
     
+    function drawValChart(results, tol) {
+      const c = document.getElementById('valChartCanvas');
+      if (!c || !results || !results.length) return;
+      const ctx = c.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = c.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      c.width = rect.width * dpr;
+      c.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height;
+      const padL = 56, padR = 20, padT = 26, padB = 46;
+      ctx.clearRect(0, 0, W, H);
+
+      const maxVal = Math.max(...results.flatMap(r => [Math.abs(r.refVal), Math.abs(r.simVal)]), 1e-6) * 1.18;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const yZero = padT + plotH;
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(51,65,85,0.55)';
+      ctx.lineWidth = 1;
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.fillStyle = '#94a3b8';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        const label = (maxVal * (1 - i / 4)).toFixed(maxVal < 1 ? 3 : 1);
+        ctx.fillText(label, 6, y + 3);
+      }
+
+      // Grouped bars: Reference (blue) vs Simulated (green if PASS, rose if REVIEW)
+      const groupW = plotW / results.length;
+      const barW = Math.min(28, groupW * 0.28);
+
+      results.forEach((r, idx) => {
+        const cx = padL + idx * groupW + groupW / 2;
+        const hRef = (Math.abs(r.refVal) / maxVal) * plotH;
+        const hSim = (Math.abs(r.simVal) / maxVal) * plotH;
+
+        // Reference bar
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(cx - barW - 3, yZero - hRef, barW, hRef);
+
+        // Simulated bar
+        ctx.fillStyle = r.pass ? '#34d399' : '#fb7185';
+        ctx.fillRect(cx + 3, yZero - hSim, barW, hSim);
+
+        // Tolerance band outline around Reference bar top
+        const tolH = (Math.abs(r.refVal) * (tol / 100) / maxVal) * plotH;
+        ctx.strokeStyle = 'rgba(251,191,36,0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx - barW - 5, yZero - hRef - tolH, barW * 2 + 10, tolH * 2);
+
+        // Metric label
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'center';
+        const shortName = r.metric.length > 12 ? r.metric.slice(0, 12) + '…' : r.metric;
+        ctx.fillText(shortName, cx, yZero + 16);
+        ctx.fillStyle = r.pass ? '#34d399' : '#fb7185';
+        ctx.fillText(`${r.pctErr.toFixed(1)}%`, cx, yZero + 30);
+      });
+
+      // Legend
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(padL, 8, 10, 8);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillText('Reference', padL + 14, 15);
+      ctx.fillStyle = '#34d399'; ctx.fillRect(padL + 84, 8, 10, 8);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillText('Simulated (PASS)', padL + 98, 15);
+      ctx.fillStyle = '#fb7185'; ctx.fillRect(padL + 206, 8, 10, 8);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillText('Simulated (REVIEW)', padL + 220, 15);
+      ctx.strokeStyle = '#fbbf24'; ctx.strokeRect(padL + 338, 8, 10, 8);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillText(`±${tol}% band`, padL + 352, 15);
+    }
+
     function runStage5Comparison() {
       const mode = document.getElementById('valMode').value;
       const refSource = document.getElementById('valSource').value.trim() || (mode === 'academic' ? 'Reference Publication' : 'Design Baseline / Test Rig');
@@ -1873,6 +1951,33 @@ writeInterval   50;`;
       const allPass = results.every(r => r.pass);
       const maxErr = Math.max(...results.map(r => r.pctErr));
       const passCount = results.filter(r => r.pass).length;
+
+      // Neutral Baseline vs. Present Study Delta box (only when PDF hints exist)
+      const h = state.pdfHints || {};
+      let deltaHtml = '';
+      if (h.reynolds || h.mach || h.turbulence_model) {
+        const deltaRows = [];
+        if (h.reynolds) deltaRows.push(`<tr><td style="padding:6px 10px;color:#cbd5e1;">Reynolds Number (Re)</td><td class="mono" style="padding:6px 10px;color:var(--accent-hi);">${h.reynolds}</td><td class="mono" style="padding:6px 10px;color:var(--ok-hi);">${state.re.toLocaleString()}</td></tr>`);
+        if (h.mach) deltaRows.push(`<tr><td style="padding:6px 10px;color:#cbd5e1;">Mach Number (Ma)</td><td class="mono" style="padding:6px 10px;color:var(--accent-hi);">${h.mach}</td><td class="mono" style="padding:6px 10px;color:var(--ok-hi);">${state.mach}</td></tr>`);
+        if (h.turbulence_model) deltaRows.push(`<tr><td style="padding:6px 10px;color:#cbd5e1;">Turbulence Model</td><td class="mono" style="padding:6px 10px;color:var(--accent-hi);">${h.turbulence_model}</td><td class="mono" style="padding:6px 10px;color:var(--ok-hi);">${state.recommendedTurb}</td></tr>`);
+        deltaHtml = `
+          <div style="margin-bottom:12px;border:1px solid var(--border-hi);border-radius:8px;overflow:hidden;background:var(--bg);">
+            <div style="padding:7px 10px;background:#0f172a;font-size:10.5px;font-weight:700;color:var(--accent-hi);text-transform:uppercase;letter-spacing:0.05em;">
+              Baseline vs. Present Study (Setup Context)
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border);color:var(--muted);font-size:10px;text-transform:uppercase;">
+                  <th style="padding:6px 10px;">Parameter</th>
+                  <th style="padding:6px 10px;">Reference Baseline</th>
+                  <th style="padding:6px 10px;">Present Study</th>
+                </tr>
+              </thead>
+              <tbody>${deltaRows.join('')}</tbody>
+            </table>
+          </div>
+        `;
+      }
 
       const tableRowsHtml = results.map(r => `
         <tr style="border-bottom:1px solid var(--border);">
@@ -1906,15 +2011,23 @@ ${latexRows}
 \\end{tabular}
 \\end{table}`;
 
+      const baselineNote = (h.reynolds || h.turbulence_model)
+        ? ` Relative to the baseline study (${[h.reynolds ? 'Re = ' + h.reynolds : '', h.turbulence_model ? h.turbulence_model : ''].filter(Boolean).join(', ')}), the present case investigates modified conditions (${state.re.toLocaleString()}, ${state.recommendedTurb}).`
+        : '';
+
       const summaryText = mode === 'academic'
-        ? `Validation Summary (${state.cadName})\nThe ${state.dimension} ${state.domainType} CFD simulation was performed in ${state.solver} using the ${state.recommendedTurb} turbulence model (Re = ${state.re.toLocaleString()}, Ma = ${state.mach}, target y+ = ${state.targetYPlus.toFixed(1)}, first-cell height Δs = ${state.deltaS_mm} mm). Across ${results.length} benchmark metric(s) compared against ${refSource}, ${passCount}/${results.length} met the ±${tol}% tolerance limit (max relative error: ${maxErr.toFixed(2)}%).`
-        : `Design Verification Note (${state.cadName})\nSetup: ${state.solver} | ${state.dimension} ${getDomainName()} | ${BC_LABELS[state.bcDriver]} | Re = ${state.re.toLocaleString()} | Ma = ${state.mach} | Δs = ${state.deltaS_mm} mm.\nBenchmark: ${refSource}\nMetrics Checked: ${results.length} | Passed (±${tol}%): ${passCount}/${results.length} | Max Deviation: ${maxErr.toFixed(2)}%.\nOverall Status: ${allPass ? 'PASS — All metrics within specification.' : 'REVIEW — One or more metrics exceed tolerance.'}`;
+        ? `Validation Summary (${state.cadName})\nThe ${state.dimension} ${state.domainType} CFD simulation was performed in ${state.solver} using the ${state.recommendedTurb} turbulence model (Re = ${state.re.toLocaleString()}, Ma = ${state.mach}, target y+ = ${state.targetYPlus.toFixed(1)}, first-cell height Δs = ${state.deltaS_mm} mm).${baselineNote} Across ${results.length} benchmark metric(s) compared against ${refSource}, ${passCount}/${results.length} met the ±${tol}% tolerance limit (max relative error: ${maxErr.toFixed(2)}%).`
+        : `Design Verification Note (${state.cadName})\nSetup: ${state.solver} | ${state.dimension} ${getDomainName()} | ${BC_LABELS[state.bcDriver]} | Re = ${state.re.toLocaleString()} | Ma = ${state.mach} | Δs = ${state.deltaS_mm} mm.\nBenchmark: ${refSource}${baselineNote}\nMetrics Checked: ${results.length} | Passed (±${tol}%): ${passCount}/${results.length} | Max Deviation: ${maxErr.toFixed(2)}%.\nOverall Status: ${allPass ? 'PASS — All metrics within specification.' : 'REVIEW — One or more metrics exceed tolerance.'}`;
 
       out.innerHTML = `
         <div class="grid-3" style="margin-top:14px;margin-bottom:12px;">
           <div class="stat-box"><span class="stat-label">Metrics Passed</span><span class="stat-value" style="color:${allPass ? 'var(--ok-hi)' : 'var(--amber)'};">${passCount} / ${results.length}</span></div>
           <div class="stat-box"><span class="stat-label">Max Relative Error</span><span class="stat-value" style="color:${maxErr <= tol ? 'var(--ok-hi)' : 'var(--rose)'};">${maxErr.toFixed(2)}%</span></div>
           <div class="stat-box"><span class="stat-label">Overall Status (±${tol}%)</span><span class="stat-value" style="color:${allPass ? 'var(--ok-hi)' : 'var(--rose)'};">${allPass ? 'PASS' : 'REVIEW'}</span></div>
+        </div>
+        ${deltaHtml}
+        <div class="preview-wrap" style="margin-bottom:12px;">
+          <canvas id="valChartCanvas" style="width:100%;height:220px;display:block;"></canvas>
         </div>
         <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--bg);margin-bottom:12px;">
           <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left;">
@@ -1940,6 +2053,8 @@ ${latexRows}
         <div style="font-size:11px;font-weight:700;color:var(--accent-hi);text-transform:uppercase;margin-top:10px;">Copy-Paste LaTeX Table</div>
         ${codeBlock(latexTable)}
       `;
+
+      setTimeout(() => drawValChart(results, tol), 0);
     }
     
     function goToStage(n){ state.activeStage=n; renderCurrentStage(); }
