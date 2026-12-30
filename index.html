@@ -2301,14 +2301,7 @@ ${latexRows}
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const hero = canvas.parentElement;
-
-    let W = 0, H = 0, dpr = 1;
-    let mouse = { x: 0.67, y: 0.5, active: false };
-    let t = 0;
-
-    // Soft volumetric air wisps drawn along the Z-axis straight into the engine
-    const wisps = [];
-    const COUNT = 75;
+    let W = 0, H = 0, dpr = 1, t = 0;
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2319,95 +2312,25 @@ ${latexRows}
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function spawn(randomZ) {
-      return {
-        angle: Math.random() * Math.PI * 2,
-        // z: 0 = far out in front of screen, 1 = swallowed into the fan core
-        z: randomZ ? Math.random() : 0,
-        speed: 0.005 + Math.random() * 0.006,
-        radiusSpread: 0.85 + Math.random() * 0.45,
-        size: 16 + Math.random() * 28,
-        drift: (Math.random() - 0.5) * 0.0025
-      };
-    }
-
-    for (let i = 0; i < COUNT; i++) wisps.push(spawn(true));
-
-    hero.addEventListener('mousemove', (e) => {
-      const r = hero.getBoundingClientRect();
-      mouse.x = (e.clientX - r.left) / Math.max(1, r.width);
-      mouse.y = (e.clientY - r.top) / Math.max(1, r.height);
-      mouse.active = true;
-    });
-    hero.addEventListener('mouseleave', () => {
-      mouse.active = false;
-    });
-
     function step() {
-      t += 0.02;
+      t += 0.015;
       ctx.clearRect(0, 0, W, H);
-
       const isWide = W > 820;
-      const baseX = isWide ? W * 0.67 : W * 0.5;
-      const baseY = isWide ? H * 0.50 : H * 0.55;
+      const cx = isWide ? W * 0.67 : W * 0.5;
+      const cy = isWide ? H * 0.50 : H * 0.55;
+      const r = Math.min(200, H * 0.39);
+      const pulse = 0.85 + Math.sin(t * 2) * 0.15;
 
-      // Subtle mouse tilt shifts the intake axis slightly
-      const cx = mouse.active ? baseX + (mouse.x * W - baseX) * 0.06 : baseX;
-      const cy = mouse.active ? baseY + (mouse.y * H - baseY) * 0.06 : baseY;
-      const nacelleR = Math.min(200, H * 0.39);
+      const glow = ctx.createRadialGradient(cx, cy, r * 0.04, cx, cy, r * 0.9);
+      glow.addColorStop(0, `rgba(249, 115, 22, ${(0.20 * pulse).toFixed(2)})`);
+      glow.addColorStop(0.4, `rgba(251, 146, 60, ${(0.08 * pulse).toFixed(2)})`);
+      glow.addColorStop(0.75, 'rgba(56, 189, 248, 0.04)');
+      glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
 
-      // 1. Subtle breathing warm core glow right inside the blades
-      const pulse = 0.88 + Math.sin(t * 2.2) * 0.12;
-      const coreGlow = ctx.createRadialGradient(
-        baseX, baseY, nacelleR * 0.05,
-        baseX, baseY, nacelleR * 0.92
-      );
-      coreGlow.addColorStop(0, `rgba(249, 115, 22, ${(0.22 * pulse).toFixed(2)})`);
-      coreGlow.addColorStop(0.35, `rgba(251, 146, 60, ${(0.10 * pulse).toFixed(2)})`);
-      coreGlow.addColorStop(0.7, `rgba(56, 189, 248, 0.06)`);
-      coreGlow.addColorStop(1, `rgba(56, 189, 248, 0)`);
-      ctx.fillStyle = coreGlow;
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(baseX, baseY, nacelleR, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fill();
-
-      // 2. Soft cool-blue -> warm-orange intake pressure wisps rushing into the Z-axis
-      for (const w of wisps) {
-        w.z += w.speed * (0.65 + w.z * 2.4);
-        w.angle += w.drift + (w.z > 0.6 ? 0.008 : 0);
-
-        if (w.z >= 1) {
-          Object.assign(w, spawn(false));
-          continue;
-        }
-
-        const inv = Math.max(0, 1 - w.z);
-        const r = (nacelleR * 1.65) * Math.pow(inv, 1.15) * w.radiusSpread;
-        const x = cx + Math.cos(w.angle) * r;
-        const y = cy + Math.sin(w.angle) * r * 0.94;
-        const s = w.size * (0.45 + inv * 0.9);
-
-        // Fade in gently outside, peak entering the lip, fade out inside the core
-        const alpha = Math.sin(w.z * Math.PI) * 0.16;
-
-        // Cool cyan outside -> warm amber/orange inside the engine
-        let cr = 56, cg = 189, cb = 248;
-        if (w.z > 0.55) {
-          const blend = Math.min(1, (w.z - 0.55) / 0.35);
-          cr = Math.round(56 + (249 - 56) * blend);
-          cg = Math.round(189 + (115 - 189) * blend);
-          cb = Math.round(248 + (22 - 248) * blend);
-        }
-
-        const g = ctx.createRadialGradient(x, y, 0, x, y, s);
-        g.addColorStop(0, `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`);
-        g.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y, s, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
       requestAnimationFrame(step);
     }
 
