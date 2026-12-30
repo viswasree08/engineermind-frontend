@@ -2383,7 +2383,8 @@ ${latexRows}
         p.z += p.speed * (0.85 + p.z * 2.4);
         p.angle += p.swirl * (0.8 + p.z * 1.5);
 
-        const inv = 1 - p.z;
+        const inv = Math.max(0, 1 - p.z);
+        const r = minR + (maxR - minR) * Math.pow(inv, 1.4) * p.spread;
         const r = minR + (maxR - minR) * Math.pow(inv, 1.4) * p.spread;
         const x = cx + Math.cos(p.angle) * r;
         const y = cy + Math.sin(p.angle) * r * 0.92;
