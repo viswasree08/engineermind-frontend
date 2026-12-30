@@ -2381,7 +2381,7 @@ ${latexRows}
 
       for (let p of particles) {
         p.z += p.speed * (0.85 + p.z * 2.2);
-        p.angle += p.swirl * (0.8 + p.z * 1.4);
+        p.angle += p.z > 0.65 ? p.swirl * 3.5 : p.swirl * 0.3;
 
         if (p.z >= 0.96 || !isFinite(p.z)) {
           Object.assign(p, spawn(false));
