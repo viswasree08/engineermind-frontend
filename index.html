@@ -2303,10 +2303,12 @@ ${latexRows}
     const hero = canvas.parentElement;
 
     let W = 0, H = 0, dpr = 1;
-    let mouse = { x: 0.67, y: 0.5, active: false };
+    let mouse = { x: 0.5, y: 0.5, active: false };
+    let t = 0;
 
-    const particles = [];
-    const COUNT = 200;
+    // Layered soft wind-tunnel streamlines
+    const streams = [];
+    const STREAM_COUNT = 26;
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2317,21 +2319,21 @@ ${latexRows}
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function spawn(randomDepth) {
-      return {
-        angle: Math.random() * Math.PI * 2,
-        z: randomDepth ? Math.random() * 0.88 : 0,
-        speed: 0.009 + Math.random() * 0.011,
-        swirl: 0.002 + Math.random() * 0.003,
-        spread: 0.55 + Math.random() * 0.72,
-        trail: [],
-        maxTrail: 6 + Math.floor(Math.random() * 3),
-        width: 0.9 + Math.random() * 0.8,
-        alpha: 0.35 + Math.random() * 0.3
-      };
+    function initStreams() {
+      streams.length = 0;
+      for (let i = 0; i < STREAM_COUNT; i++) {
+        const yFrac = (i + 0.5) / STREAM_COUNT;
+        streams.push({
+          yFrac,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.4 + Math.random() * 0.45,
+          amp: 6 + Math.random() * 14,
+          freq: 0.004 + Math.random() * 0.004,
+          width: 0.7 + Math.random() * 1.1,
+          alpha: 0.10 + Math.random() * 0.18
+        });
+      }
     }
-
-    for (let i = 0; i < COUNT; i++) particles.push(spawn(true));
 
     hero.addEventListener('mousemove', (e) => {
       const r = hero.getBoundingClientRect();
@@ -2343,91 +2345,88 @@ ${latexRows}
       mouse.active = false;
     });
 
-    function getThermalColor(z) {
-      if (z < 0.45) {
-        return { r: 56, g: 189, b: 248 }; // Cool cyan-blue
-      } else if (z < 0.72) {
-        const t = (z - 0.45) / 0.27;
-        return {
-          r: Math.round(56 + (251 - 56) * t),
-          g: Math.round(189 + (191 - 189) * t),
-          b: Math.round(248 + (36 - 248) * t)
-        };
-      } else {
-        const t = Math.min(1, (z - 0.72) / 0.28);
-        return {
-          r: Math.round(251 + (249 - 251) * t),
-          g: Math.round(191 + (92 - 191) * t),
-          b: Math.round(36 + (22 - 36) * t)
-        };
-      }
-    }
-
     function step() {
+      t += 0.018;
       ctx.clearRect(0, 0, W, H);
 
       const isWide = W > 820;
-      const baseX = isWide ? W * 0.67 : W * 0.5;
-      const baseY = isWide ? H * 0.50 : H * 0.55;
+      const engineX = isWide ? W * 0.67 : W * 0.5;
+      const engineY = isWide ? H * 0.50 : H * 0.55;
+      const nacelleR = Math.min(200, H * 0.38);
 
-      const cx = mouse.active ? baseX + (mouse.x * W - baseX) * 0.1 : baseX;
-      const cy = mouse.active ? baseY + (mouse.y * H - baseY) * 0.1 : baseY;
+      const mx = mouse.x * W;
+      const my = mouse.y * H;
 
-      const maxR = Math.max(W * 0.62, H * 0.8);
-      const minR = 22;
+      // Subtle atmospheric glow behind the fan blades (warm core hint)
+      const coreGlow = ctx.createRadialGradient(
+        engineX, engineY, nacelleR * 0.05,
+        engineX, engineY, nacelleR * 0.95
+      );
+      coreGlow.addColorStop(0, 'rgba(249, 115, 22, 0.14)');
+      coreGlow.addColorStop(0.55, 'rgba(56, 189, 248, 0.05)');
+      coreGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = coreGlow;
+      ctx.beginPath();
+      ctx.arc(engineX, engineY, nacelleR, 0, Math.PI * 2);
+      ctx.fill();
 
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+      // Draw smooth, continuous wind-tunnel streamlines
+      const stepX = 16;
+      for (const s of streams) {
+        const baseY = s.yFrac * H;
+        ctx.beginPath();
 
-      for (let p of particles) {
-        p.z += p.speed * (0.85 + p.z * 2.2);
-        p.angle += p.z > 0.65 ? p.swirl * 3.5 : p.swirl * 0.3;
+        // Gradient along each streamline: soft blue intake -> faint warm tint near engine -> fades out
+        const grad = ctx.createLinearGradient(0, baseY, W, baseY);
+        grad.addColorStop(0, `rgba(125, 211, 252, 0)`);
+        grad.addColorStop(0.25, `rgba(56, 189, 248, ${s.alpha.toFixed(2)})`);
+        grad.addColorStop(0.58, `rgba(125, 211, 252, ${(s.alpha * 1.15).toFixed(2)})`);
+        grad.addColorStop(0.72, `rgba(251, 146, 60, ${(s.alpha * 0.75).toFixed(2)})`);
+        grad.addColorStop(0.95, `rgba(249, 115, 22, 0)`);
 
-        if (p.z >= 0.96 || !isFinite(p.z)) {
-          Object.assign(p, spawn(false));
-          continue;
-        }
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = s.width;
+        ctx.lineCap = 'round';
 
-        const inv = Math.max(0, 1 - p.z);
-        const r = minR + (maxR - minR) * Math.pow(inv, 1.4) * p.spread;
-        const x = cx + Math.cos(p.angle) * r;
-        const y = cy + Math.sin(p.angle) * r * 0.92;
+        for (let x = -20; x <= W + 20; x += stepX) {
+          // Organic gentle wave motion like laminar wind-tunnel smoke
+          let y = baseY + Math.sin(x * s.freq - t * s.speed * 2.2 + s.phase) * s.amp;
 
-        if (!isFinite(x) || !isFinite(y)) {
-          Object.assign(p, spawn(false));
-          continue;
-        }
-
-        p.trail.push({ x, y });
-        if (p.trail.length > p.maxTrail) p.trail.shift();
-
-        if (p.trail.length > 2) {
-          const c = getThermalColor(p.z);
-          const fade = Math.min(1, p.z * 4.5) * Math.min(1, (1 - p.z) * 5);
-          const a = p.alpha * fade;
-
-          ctx.strokeStyle = `rgba(${c.r},${c.g},${c.b},${a.toFixed(2)})`;
-          ctx.lineWidth = p.width * (0.85 + p.z * 0.8);
-          ctx.beginPath();
-          ctx.moveTo(p.trail[0].x, p.trail[0].y);
-          for (let i = 1; i < p.trail.length; i++) {
-            ctx.lineTo(p.trail[i].x, p.trail[i].y);
+          // Smooth potential-flow contraction toward the engine intake
+          const dx = x - engineX;
+          const dy = y - engineY;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < nacelleR * 2.2) {
+            const pull = Math.exp(-(dist * dist) / (2 * Math.pow(nacelleR * 1.15, 2)));
+            y -= (y - engineY) * pull * 0.28;
           }
-          ctx.stroke();
 
-          // Glowing head dot
-          ctx.fillStyle = `rgba(${Math.min(255, c.r + 45)},${Math.min(255, c.g + 45)},${Math.min(255, c.b + 45)},${Math.min(1, a + 0.15).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(x, y, p.width * (0.65 + p.z * 0.3), 0, Math.PI * 2);
-          ctx.fill();
+          // Subtle mouse wake disturbance
+          if (mouse.active) {
+            const mdx = x - mx;
+            const mdy = y - my;
+            const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+            if (mdist < 140) {
+              const w = (1 - mdist / 140);
+              y += (mdy / (mdist + 10)) * w * w * 38;
+            }
+          }
+
+          if (x === -20) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
+        ctx.stroke();
       }
 
       requestAnimationFrame(step);
     }
 
     resize();
-    window.addEventListener('resize', resize);
+    initStreams();
+    window.addEventListener('resize', () => {
+      resize();
+      initStreams();
+    });
     step();
   })();
 </script>
