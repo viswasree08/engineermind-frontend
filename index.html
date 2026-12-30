@@ -2303,7 +2303,7 @@ ${latexRows}
     const hero = canvas.parentElement;
 
     let W = 0, H = 0, dpr = 1;
-    let mouse = { x: 0.3, y: 0.5, active: false };
+    let mouse = { x: 0.67, y: 0.5, active: false };
     let t = 0;
 
     function resize() {
@@ -2325,120 +2325,64 @@ ${latexRows}
       mouse.active = false;
     });
 
-    // Fixed set of smooth aerodynamic streamlines funneling into the intake
-    const LINE_COUNT = 18;
-    const particles = [];
-    for (let i = 0; i < LINE_COUNT; i++) {
-      // Spawn 3 evenly spaced glowing dashes per streamline
-      for (let j = 0; j < 3; j++) {
-        particles.push({
-          lane: (i + 0.5) / LINE_COUNT,
-          u: j / 3 + Math.random() * 0.12, // progress 0 (left edge) -> 1 (engine core)
-          speed: 0.0045 + Math.random() * 0.0018,
-          len: 0.08 + Math.random() * 0.05
-        });
-      }
-    }
-
-    // Returns (x, y) along a smooth curve from left edge into the turbofan nacelle
-    function getPoint(lane, u, cx, cy, nacelleR) {
-      const startX = -20;
-      const startY = H * (0.06 + lane * 0.88);
-      // Target point distributed vertically across the fan intake face
-      const endX = cx + nacelleR * 0.18;
-      const endY = cy + (lane - 0.5) * nacelleR * 1.55;
-
-      // Smooth cubic easing so air contracts gently as it approaches the engine
-      const s = u * u * (3 - 2 * u);
-      const x = startX + (endX - startX) * u;
-      let y = startY + (endY - startY) * Math.pow(s, 1.35);
-
-      // Gentle laminar wave
-      y += Math.sin(u * Math.PI * 2 - t * 2.5 + lane * 6) * (6 * (1 - u));
-
-      // Subtle mouse wake deflection
-      if (mouse.active) {
-        const mx = mouse.x * W;
-        const my = mouse.y * H;
-        const dx = x - mx;
-        const dy = y - my;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 130) {
-          const push = (1 - dist / 130);
-          y += (dy / (dist + 12)) * push * 28;
-        }
-      }
-
-      return { x, y };
+    // Concentric axial pressure rings rushing straight into the engine core (Z-axis)
+    const RING_COUNT = 7;
+    const rings = [];
+    for (let i = 0; i < RING_COUNT; i++) {
+      rings.push({ z: i / RING_COUNT });
     }
 
     function step() {
-      t += 0.02;
+      t += 0.015;
       ctx.clearRect(0, 0, W, H);
 
       const isWide = W > 820;
-      const cx = isWide ? W * 0.67 : W * 0.5;
-      const cy = isWide ? H * 0.50 : H * 0.55;
-      const nacelleR = Math.min(195, H * 0.38);
+      const baseX = isWide ? W * 0.67 : W * 0.5;
+      const baseY = isWide ? H * 0.50 : H * 0.55;
+      const nacelleR = Math.min(198, H * 0.39);
 
-      // 1. Subtle breathing warm core glow inside the blades
+      // Subtle mouse tilt shifts the incoming axis slightly
+      const ox = mouse.active ? (mouse.x * W - baseX) * 0.08 : 0;
+      const oy = mouse.active ? (mouse.y * H - baseY) * 0.08 : 0;
+
+      // 1. Subtle breathing warm core glow right inside the blades
       const pulse = 0.88 + Math.sin(t * 2) * 0.12;
-      const glow = ctx.createRadialGradient(cx, cy, nacelleR * 0.04, cx, cy, nacelleR * 0.88);
-      glow.addColorStop(0, `rgba(249, 115, 22, ${(0.22 * pulse).toFixed(2)})`);
-      glow.addColorStop(0.45, `rgba(251, 146, 60, ${(0.08 * pulse).toFixed(2)})`);
+      const glow = ctx.createRadialGradient(baseX, baseY, nacelleR * 0.04, baseX, baseY, nacelleR * 0.85);
+      glow.addColorStop(0, `rgba(249, 115, 22, ${(0.20 * pulse).toFixed(2)})`);
+      glow.addColorStop(0.42, `rgba(251, 146, 60, ${(0.08 * pulse).toFixed(2)})`);
       glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(cx, cy, nacelleR, 0, Math.PI * 2);
+      ctx.arc(baseX, baseY, nacelleR, 0, Math.PI * 2);
       ctx.fill();
 
-      // 2. Faint background guide streamlines so the flow path is always readable
-      ctx.lineCap = 'round';
-      for (let i = 0; i < LINE_COUNT; i++) {
-        const lane = (i + 0.5) / LINE_COUNT;
+      // 2. Smooth 3D axial streamtube rings contracting into the fan face
+      for (const ring of rings) {
+        // z: 0 (near viewer, wide) -> 1 (deep inside fan blades, narrow)
+        ring.z += 0.0055 * (0.7 + ring.z * 1.4);
+        if (ring.z >= 1) ring.z = 0;
+
+        const inv = 1 - ring.z;
+        const r = nacelleR * (0.20 + inv * 1.05);
+        const cx = baseX + ox * inv;
+        const cy = baseY + oy * inv;
+
+        // Smooth fade in outside, fade out inside core
+        const alpha = Math.sin(ring.z * Math.PI) * 0.28;
+
+        // Cool cyan-blue outside -> amber/orange as it enters the blades
+        let cr = 56, cg = 189, cb = 248;
+        if (ring.z > 0.55) {
+          const blend = Math.min(1, (ring.z - 0.55) / 0.35);
+          cr = Math.round(56 + (249 - 56) * blend);
+          cg = Math.round(189 + (115 - 189) * blend);
+          cb = Math.round(248 + (22 - 248) * blend);
+        }
+
+        ctx.strokeStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.2 + inv * 1.1;
         ctx.beginPath();
-        for (let k = 0; k <= 28; k++) {
-          const pt = getPoint(lane, k / 28, cx, cy, nacelleR);
-          if (k === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        }
-        ctx.strokeStyle = 'rgba(125, 211, 252, 0.10)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-
-      // 3. Moving glowing flow segments (cool cyan -> warm amber/orange inside engine)
-      for (const p of particles) {
-        p.u += p.speed * (0.75 + p.u * 1.15); // accelerates as air enters the fan
-        if (p.u > 1.05) p.u = -p.len;
-
-        const u0 = Math.max(0, p.u - p.len);
-        const u1 = Math.min(1, p.u);
-        if (u1 <= u0) continue;
-
-        const fade = Math.min(1, u0 * 5) * Math.min(1, (1 - u0) * 3.5);
-        if (fade <= 0.02) continue;
-
-        // Color transition: cool cyan outside -> amber -> orange entering the blades
-        let r = 56, g = 189, b = 248;
-        if (u1 > 0.62) {
-          const blend = Math.min(1, (u1 - 0.62) / 0.35);
-          r = Math.round(56 + (249 - 56) * blend);
-          g = Math.round(189 + (115 - 189) * blend);
-          b = Math.round(248 + (22 - 248) * blend);
-        }
-
-        ctx.beginPath();
-        const steps = 10;
-        for (let s = 0; s <= steps; s++) {
-          const u = u0 + (u1 - u0) * (s / steps);
-          const pt = getPoint(p.lane, u, cx, cy, nacelleR);
-          if (s === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
-        }
-
-        ctx.strokeStyle = `rgba(${r},${g},${b},${(0.75 * fade).toFixed(2)})`;
-        ctx.lineWidth = 1.8;
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.stroke();
       }
 
